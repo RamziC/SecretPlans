@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Secret Plans</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Secret Plans: two phones, one shared board of stones, one secret plan each.
+   Calm stone-garden look: deep teal felt, four clear stone colours, one coral accent. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#eef2f0,#0f1615);--ink:light-dark(#13201e,#e6eeeb);--muted:light-dark(#566965,#93a6a2);
+  --panel:light-dark(#ffffff,#162120);--line:light-dark(#d5ddd9,#26332f);
+  --felt:#1c4542;--t1:#255451;--t2:#2a5c58;--accent:#ff6a3d;--good:#2f9e63;
+  --red:#e0533d;--blue:#3a7bd5;--yellow:#f2c14e;--green:#3fa66b;--any:#8a9894}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:20px max(4vw,14px) 60px}
+h1{font:700 clamp(28px,6vw,40px)/1.05 Sora,Inter,sans-serif;margin:0 0 4px}
+h2{font:600 17px Sora,Inter,sans-serif;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px}
+.small{color:var(--muted);font-size:14px}
+.err{color:var(--accent);font-size:14px;font-weight:600}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stack{display:grid;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+button.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.btn.main{background:var(--felt);color:#fff;border-color:var(--felt)}
+button.btn.go{background:var(--good);color:#fff;border-color:var(--good)}
+button.btn:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=text],input[type=number]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=text]{text-transform:uppercase;letter-spacing:.1em;width:9em}
+input[type=number]{width:100px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}
+.code{font:700 34px/1 Sora,Inter,sans-serif;letter-spacing:.12em}
+.link{font-size:14px;overflow-wrap:anywhere;color:var(--muted)}
+.players{display:grid;gap:8px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--line);color:var(--ink);white-space:nowrap}
+.tag.ok{background:var(--good);color:#fff}
+ol{margin:0;padding-left:20px}ol li{margin:5px 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.pitem{display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.35;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+label.pitem{cursor:pointer}
+.pitem input{width:22px;height:22px;flex:none}
+.pitem.off{opacity:.45}
+.mini{display:grid;grid-template-columns:repeat(5,9px);gap:2px;flex:none}
+.mini b{width:9px;height:9px;border-radius:2px;background:var(--line)}
+.mini b.f{border-radius:50%}
+.mini b.e{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+
+.table{background:var(--felt);border-radius:16px;padding:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;aspect-ratio:1}
+.cell{position:relative;display:grid;place-items:center;border:0;padding:0;border-radius:8px;background:var(--t1);cursor:pointer;aspect-ratio:1}
+.cell.alt{background:var(--t2)}
+.cell.l{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+.cell.from{box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
+.cell.t::before{content:"";width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.55)}
+.cell.no::before{content:"×";color:var(--accent);font:700 28px/1 Inter,sans-serif}
+.st{width:72%;height:72%;border-radius:50%;transition:transform .15s;box-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 10px rgba(0,0,0,.3)}
+.st.sel{transform:translateY(-4px);outline:3px solid #fff;outline-offset:3px}
+.c1{background:radial-gradient(circle at 35% 30%,#ff9a85,var(--red) 60%,#a8321f)}
+.c2{background:radial-gradient(circle at 35% 30%,#8fb8f5,var(--blue) 60%,#22529a)}
+.c3{background:radial-gradient(circle at 35% 30%,#fff0b8,var(--yellow) 60%,#c4922a)}
+.c4{background:radial-gradient(circle at 35% 30%,#93dcae,var(--green) 60%,#226e44)}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.status{font:600 19px/1.3 Sora,Inter,sans-serif}
+.status.mine{color:var(--good)}
+.score{display:flex;gap:12px;font-weight:600;white-space:nowrap}
+.timer{height:8px;border-radius:6px;background:var(--line);margin:0 0 10px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--felt);border-radius:6px}
+.timer.low i{background:var(--accent)}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start;background:var(--bg)}
+.pcard h3{margin:0;font:600 14px Sora,Inter,sans-serif}
+.face{min-height:104px;border-radius:10px;display:grid;place-items:center;text-align:center;padding:8px;font-size:14px;background:var(--panel);border:1px solid var(--line)}
+.face.hidden{background:repeating-linear-gradient(45deg,var(--t1) 0 8px,var(--t2) 8px 16px);color:#fff;font-weight:600;border:0}
+.log{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
+.log li:first-child{font-weight:600}
+.banner{background:var(--accent);color:#fff;font-weight:600;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.over{border:2px solid var(--good)}
+
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9;
+  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .25s,transform .25s;max-width:calc(100% - 28px);text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.toast,.st{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Secret Plans</h1>
+  <p class="sub">Two phones, one shared board of stones, one secret plan each.</p>
+  <div id="banner" class="banner" hidden></div>
+
+  <!-- HOME -->
+  <section id="home" class="stack">
+    <div class="card stack">
+      <h2>Start a game</h2>
+      <p class="small" style="margin:0">Create a room, then send the link or code to your friend.</p>
+      <div><button class="btn main" id="create">Create game</button></div>
+    </div>
+    <div class="card stack">
+      <h2>Join a friend</h2>
+      <div class="row">
+        <input type="text" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Room code">
+        <button class="btn" id="join">Join</button>
+      </div>
+    </div>
+    <div class="err" id="homeErr"></div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="stack" hidden>
+    <div class="cols">
+      <div class="stack">
+        <div class="card stack">
+          <div>
+            <div class="small">Room code</div>
+            <div class="code" id="roomCode"></div>
+          </div>
+          <div class="link" id="roomLink"></div>
+          <div class="row"><button class="btn" id="copy">Copy link</button><span class="small" id="copied"></span></div>
+        </div>
+        <div class="card stack">
+          <h2>Players</h2>
+          <div class="players" id="players"></div>
+          <button class="btn go" id="ready">I'm ready</button>
+          <div class="err" id="lobbyErr"></div>
+        </div>
+        <div class="card stack">
+          <h2>Settings</h2>
+          <p class="small" style="margin:0">Both players can change these. Any change resets "ready".</p>
+          <div class="row">
+            <label class="f">Points to win<input type="number" id="goal" min="1" max="20"></label>
+            <label class="f">Seconds per turn<input type="number" id="secs" min="0" max="120"></label>
+          </div>
+          <p class="small" style="margin:0">Set seconds to 0 for no timer.</p>
+        </div>
+      </div>
+      <div class="card"><h2>Rules</h2><ol class="rules"></ol></div>
+    </div>
+    <div class="card stack">
+      <h2>Plans in the deck</h2>
+      <p class="small" style="margin:0">Uncheck plans to remove them. "Any color" plans come in 4 versions, one per color (the picture shows red as an example).</p>
+      <div class="row"><button class="btn" id="all">Check all</button><button class="btn" id="none">Uncheck all</button></div>
+      <div class="plist" id="picker"></div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" hidden>
+    <div class="cols">
+      <div>
+        <div class="top">
+          <div class="status" id="status"></div>
+          <div class="score" id="score"></div>
+        </div>
+        <div class="timer" id="timer"><i id="tbar"></i></div>
+        <div class="table"><div class="board" id="board" aria-label="Game board"></div></div>
+      </div>
+      <div class="stack">
+        <div class="card stack" id="overCard" hidden>
+          <div class="status" id="overText"></div>
+          <button class="btn main" id="again">Back to lobby</button>
+        </div>
+        <div class="card">
+          <div class="plans" id="plans"></div>
+          <div style="margin-top:10px"><button class="btn" id="drop">Drop my plan (uses my turn)</button></div>
+        </div>
+        <div class="card"><h2>What happened</h2><ul class="log" id="log"></ul></div>
+        <div class="card"><h2>Plans in this game</h2><div class="plist" id="deck"></div></div>
+        <div class="card"><details><summary>Rules</summary><ol class="rules"></ol></details></div>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script>
+{
+// ================= plans and board rules =================
+const $ = s => document.querySelector(s);
+const N = 5, D = [[1,0],[-1,0],[0,1],[0,-1]];
+const COLORS = {1:'red', 2:'blue', 3:'yellow', 4:'green'};
+const HEX = {0:'var(--any)', 1:'var(--red)', 2:'var(--blue)', 3:'var(--yellow)', 4:'var(--green)'};
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const inb = (r,c) => r>=0 && c>=0 && r<N && c<N;
+const isCorner = (r,c) => (r===0||r===N-1) && (c===0||c===N-1);
+const CORNERS = [[0,0],[0,4],[4,0],[4,4]];
+const partner = col => col % 4 + 1;
+const pos = (G,col) => { const s=[]; for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (G[r][c]===col) s.push([r,c]); return s; };
+const touch = (G,r,c,test) => D.some(([a,b]) => inb(r+a,c+b) && test(G[r+a][c+b]));
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+// mini: [row, col, color] where X = plan color, Y = partner color, 0 = any stone, E = must be empty
+const FAM = [
+  { id:'emptyMiddle', name:'Empty middle', text:() => 'The middle row completely empty',
+    ok:G => G[2].every(v=>!v),
+    mini:[[1,0,0],[1,3,0],[3,1,0],[3,4,0],[2,0,'E'],[2,1,'E'],[2,2,'E'],[2,3,'E'],[2,4,'E']] },
+  { id:'guarded', name:'Guarded center', text:() => 'The center square and all 4 squares around it filled',
+    ok:G => !!(G[2][2] && G[1][2] && G[3][2] && G[2][1] && G[2][3]),
+    mini:[[2,2,0],[1,2,0],[3,2,0],[2,1,0],[2,3,0]] },
+  { id:'fourCorners', name:'Four corners', text:() => 'All four corners filled, each a different color',
+    ok:G => { const v = CORNERS.map(([r,c]) => G[r][c]); return v.every(x=>x) && new Set(v).size===4; },
+    mini:[[0,0,1],[0,4,2],[4,0,3],[4,4,4]] },
+  { id:'line', colored:true, name:'Line', text:x => `All three ${x} stones in a straight touching line`,
+    ok:(G,col) => { const s = pos(G,col); const R = new Set(s.map(p=>p[0])), C = new Set(s.map(p=>p[1]));
+      if (R.size===1){ const x = s.map(p=>p[1]).sort((a,b)=>a-b); return x[2]-x[0]===2; }
+      if (C.size===1){ const y = s.map(p=>p[0]).sort((a,b)=>a-b); return y[2]-y[0]===2; }
+      return false; },
+    mini:[[2,1,'X'],[2,2,'X'],[2,3,'X']] },
+  { id:'diagonal', colored:true, name:'Diagonal', text:x => `All three ${x} stones in a touching diagonal line`,
+    ok:(G,col) => pos(G,col).some(([r,c]) =>
+      (inb(r+2,c+2) && G[r+1][c+1]===col && G[r+2][c+2]===col) || (inb(r+2,c-2) && G[r+1][c-1]===col && G[r+2][c-2]===col)),
+    mini:[[1,1,'X'],[2,2,'X'],[3,3,'X']] },
+  { id:'column', colored:true, name:'Column', text:x => `All three ${x} stones in the same column (gaps allowed)`,
+    ok:(G,col) => new Set(pos(G,col).map(p=>p[1])).size === 1,
+    mini:[[0,2,'X'],[2,2,'X'],[4,2,'X']] },
+  { id:'corners', colored:true, name:'Corners', text:x => `${cap(x)} stones in at least two corners`,
+    ok:(G,col) => pos(G,col).filter(([r,c]) => isCorner(r,c)).length >= 2,
+    mini:[[0,0,'X'],[4,4,'X']] },
+  { id:'loner', colored:true, name:'Loner', text:x => `No ${x} stone touches any other stone`,
+    ok:(G,col) => pos(G,col).every(([r,c]) => !touch(G,r,c, v => v)),
+    mini:[[1,1,'X'],[3,3,'X'],[0,4,'X']] },
+  { id:'couples', colored:true, name:'Couples', text:(x,col) => `Every ${x} stone touches a ${COLORS[partner(col)]} stone`,
+    ok:(G,col) => pos(G,col).every(([r,c]) => touch(G,r,c, v => v===partner(col))),
+    mini:[[1,1,'X'],[1,2,'Y'],[3,3,'X'],[4,3,'Y'],[0,4,'X'],[1,4,'Y']] }
+];
+const famById = Object.fromEntries(FAM.map(f => [f.id, f]));
+const planOk = (G,p) => !!famById[p.f].ok(G, p.col);
+const planName = p => (p.col ? cap(COLORS[p.col]) + ' ' : '') + famById[p.f].name;
+const planText = p => famById[p.f].text(COLORS[p.col || 1], p.col || 1);
+const same = (a,b) => a && b && a.f===b.f && a.col===b.col;
+function miniHTML(f, col){
+  col = col || 1;
+  let h = '<div class="mini" aria-hidden="true">';
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    const m = f.mini.find(([y,x]) => y===r && x===c);
+    if (!m) { h += '<b></b>'; continue; }
+    const k = m[2];
+    if (k==='E') { h += '<b class="e"></b>'; continue; }
+    const v = k==='X' ? col : k==='Y' ? partner(col) : k;
+    h += `<b class="f" style="background:${HEX[v]}"></b>`;
+  }
+  return h + '</div>';
+}
+
+// Every board one slide away (changed in place, then restored). Stops early if fn returns true.
+function forMoves(G, fn){
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    const v = G[r][c]; if (!v) continue;
+    for (const [a,b] of D){
+      let y=r+a, x=c+b;
+      while (inb(y,x) && G[y][x]===0){
+        G[r][c]=0; G[y][x]=v; const stop = fn(G); G[y][x]=0; G[r][c]=v;
+        if (stop) return true;
+        y+=a; x+=b;
+      }
+    }
+  }
+  return false;
+}
+// Fewest moves to make a plan true: 0..3, or 4 meaning "4 or more"
+function minMoves(G, p){
+  const ok = H => planOk(H,p);
+  if (ok(G)) return 0;
+  if (forMoves(G, ok)) return 1;
+  if (forMoves(G, H => forMoves(H, ok))) return 2;
+  if (forMoves(G, H => forMoves(H, K => forMoves(K, ok)))) return 3;
+  return 4;
+}
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function makePool(fams){ const pool = []; for (const id of fams){ const f = famById[id]; if (!f) continue; if (f.colored) for (const col of [1,2,3,4]) pool.push({f:id, col}); else pool.push({f:id, col:0}); } return pool; }
+// A plan that needs exactly 3 moves from this board, avoiding the plans in `avoid`
+function deal(G, pool, avoid){
+  const G2 = G.map(r=>r.slice());
+  const cands = shuffle(pool.filter(p => !avoid.some(a => same(a,p))));
+  let fallback = null;
+  for (const p of cands){
+    const m = minMoves(G2, p);
+    if (m === 3) return p;
+    if (m === 4 && !fallback) fallback = p;
+  }
+  return fallback || cands.find(p => !planOk(G2,p)) || cands[0];
+}
+function randomBoard(){
+  const cells = shuffle([...Array(N*N).keys()]);
+  const G = Array.from({length:N}, () => Array(N).fill(0));
+  let k = 0; for (const col of [1,2,3,4]) for (let i=0;i<3;i++){ const v = cells[k++]; G[Math.floor(v/N)][v%N] = col; }
+  return G;
+}
+// Legal targets; the stone the opponent just moved can't go straight back
+function targetsFor(G, r, c, lastMove, turn){
+  const out = [];
+  for (const [a,b] of D){ let y=r+a, x=c+b; while (inb(y,x) && G[y][x]===0){ out.push([y,x]); y+=a; x+=b; } }
+  if (lastMove && lastMove.by !== turn && lastMove.to[0]===r && lastMove.to[1]===c)
+    return out.filter(([y,x]) => !(y===lastMove.from[0] && x===lastMove.from[1]));
+  return out;
+}
+
+// ================= host: the one true game state =================
+// The player who creates the room is the host. Their phone runs the game and sends each player only what they may see.
+const DEFAULTS = {goal:3, secs:10, fams:FAM.map(f=>f.id)};
+let S = null;   // host state
+function newHostState(){
+  return {phase:'lobby', settings:{...DEFAULTS, fams:[...DEFAULTS.fams]}, ready:[false,false], games:0,
+    B:null, turn:0, plans:[null,null], scores:[0,0], lastMove:null, log:[], winner:null, deadline:0, toast:null, toastId:0};
+}
+function cleanSettings(s){
+  const fams = Array.isArray(s && s.fams) ? s.fams.filter(id => famById[id]) : [];
+  const goal = Math.max(1, Math.min(20, Math.floor(+(s && s.goal)) || 3));
+  const secsRaw = Math.floor(+(s && s.secs));
+  const secs = Math.max(0, Math.min(120, isNaN(secsRaw) ? 10 : secsRaw));
+  return {goal, secs, fams};
+}
+function addLog(t){ S.log.unshift(t); S.log = S.log.slice(0,8); }
+function toast(t){ S.toastId++; S.toast = {id:S.toastId, text:t}; }
+const pname = (i, viewer) => i===viewer ? 'You' : 'Your friend';
+
+function startGame(){
+  const pool = makePool(S.settings.fams);
+  let a = null, b = null;
+  for (let tries=0; tries<30 && !(a && b); tries++){ S.B = randomBoard(); a = deal(S.B, pool, []); b = a && deal(S.B, pool, [a]); }
+  S.plans = [a,b]; S.scores = [0,0]; S.lastMove = null; S.winner = null;
+  S.turn = S.games % 2; S.games++;
+  S.log = []; addLog({k:'start', p:S.turn});
+  S.phase = 'game';
+  S.deadline = S.settings.secs ? Date.now() + S.settings.secs*1000 : 0;
+}
+function nextTurn(){
+  if (S.phase !== 'game') return;
+  S.turn = 1 - S.turn;
+  S.deadline = S.settings.secs ? Date.now() + S.settings.secs*1000 : 0;
+}
+function resolveBoard(mover){
+  const pool = makePool(S.settings.fams);
+  const done = [planOk(S.B,S.plans[0]), planOk(S.B,S.plans[1])];
+  for (const i of [0,1]) if (done[i]){
+    S.scores[i]++;
+    addLog({k:'done', p:i, plan:S.plans[i], by:mover});
+    toast({k:'done', p:i, plan:S.plans[i]});
+  }
+  const reached = [0,1].filter(i => S.scores[i] >= S.settings.goal);
+  if (reached.length){
+    S.winner = reached.length===2 ? mover : reached[0];
+    S.phase = 'over'; S.deadline = 0;
+    addLog({k:'win', p:S.winner});
+    return;
+  }
+  for (const i of [0,1]) if (done[i]) S.plans[i] = deal(S.B, pool, [S.plans[i], S.plans[1-i]]);
+}
+
+// All actions from both players go through here (p = 0 host, 1 guest)
+function act(p, m){
+  if (!m || typeof m !== 'object') return;
+  if (m.t==='settings' && S.phase==='lobby'){
+    const next = cleanSettings(m.settings);
+    if (JSON.stringify(next) === JSON.stringify(S.settings)) return;
+    S.settings = next; S.ready = [false,false];
+  }
+  else if (m.t==='ready' && S.phase==='lobby'){
+    if (m.v && makePool(S.settings.fams).length < 3) return;
+    S.ready[p] = !!m.v;
+    if (S.ready[0] && S.ready[1] && guestOnline()) startGame();
+  }
+  else if (m.t==='move' && S.phase==='game' && p===S.turn){
+    const f = m.from, t = m.to;
+    if (!Array.isArray(f) || !Array.isArray(t) || !inb(f[0],f[1]) || !inb(t[0],t[1])) return;
+    if (!S.B[f[0]][f[1]]) return;
+    if (!targetsFor(S.B, f[0], f[1], S.lastMove, S.turn).some(([y,x]) => y===t[0] && x===t[1])) return;
+    S.B[t[0]][t[1]] = S.B[f[0]][f[1]]; S.B[f[0]][f[1]] = 0;
+    S.lastMove = {from:[f[0],f[1]], to:[t[0],t[1]], by:p};
+    resolveBoard(p);
+    nextTurn();
+  }
+  else if (m.t==='drop' && S.phase==='game' && p===S.turn){
+    S.plans[p] = deal(S.B, makePool(S.settings.fams), [S.plans[p], S.plans[1-p]]);
+    addLog({k:'drop', p});
+    nextTurn();
+  }
+  else if (m.t==='lobby' && S.phase==='over'){
+    S.phase = 'lobby'; S.ready = [false,false];
+  }
+  else return;
+  broadcast();
+}
+function viewFor(p){
+  const showAll = S.phase === 'over';
+  return {phase:S.phase, settings:S.settings, ready:S.ready, online:[true, guestOnline()], me:p,
+    B:S.B, turn:S.turn, scores:S.scores, lastMove:S.lastMove, log:S.log, winner:S.winner, toast:S.toast,
+    plans:S.plans.map((pl,i) => (i===p || showAll) ? pl : null),
+    left: S.deadline ? Math.max(0, S.deadline - Date.now()) : 0};
+}
+function broadcast(){
+  if (role !== 'host') return;
+  show(viewFor(0));
+  if (guestOnline()) { try { conn.send({t:'state', v:viewFor(1)}); } catch(e){} }
+}
+setInterval(() => {   // host checks the clock
+  if (role==='host' && S && S.phase==='game' && S.deadline && Date.now() >= S.deadline){
+    addLog({k:'time', p:S.turn}); nextTurn(); broadcast();
+  }
+}, 200);
+
+// ================= connection (PeerJS, phone to phone) =================
+let role = null, peer = null, conn = null, code = '';
+const PREFIX = 'secretplans-v1-';
+const qs = new URLSearchParams(location.search);
+// for local testing: ?peerhost=localhost&peerport=9000
+const peerOpts = qs.get('peerhost') ? {host:qs.get('peerhost'), port:+(qs.get('peerport')||9000), path:'/', secure:false} : {};
+const guestOnline = () => !!(conn && conn.open);
+const newCode = () => Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
+function banner(t){ const b = $('#banner'); b.textContent = t || ''; b.hidden = !t; }
+function homeError(t){ $('#homeErr').textContent = t; }
+
+function createGame(){
+  if (typeof Peer === 'undefined') return homeError('Could not load the connection library. Check your internet and reload.');
+  role = 'host'; code = newCode(); S = newHostState();
+  homeError('Creating room...');
+  peer = new Peer(PREFIX + code, peerOpts);
+  peer.on('open', () => { homeError(''); broadcast(); });
+  peer.on('connection', c => {
+    if (guestOnline()) { c.on('open', () => { c.send({t:'full'}); setTimeout(() => c.close(), 500); }); return; }
+    conn = c;
+    c.on('open', () => { banner(''); broadcast(); });
+    c.on('data', m => { if (c === conn) act(1, m); });
+    c.on('close', () => { if (c === conn){ S.ready[1] = false; banner('Your friend disconnected. They can rejoin with the same link.'); broadcast(); } });
+  });
+  peer.on('error', e => {
+    if (e.type === 'unavailable-id') { peer.destroy(); return createGame(); }
+    if (!S || S.phase==='lobby' && !guestOnline()) homeError('Connection problem: ' + e.type + '. Try again.');
+    else banner('Connection problem: ' + e.type);
+  });
+  peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+}
+
+function joinGame(c){
+  if (typeof Peer === 'undefined') return homeError('Could not load the connection library. Check your internet and reload.');
+  c = (c||'').trim().toUpperCase();
+  if (!/^[A-Z0-9]{5}$/.test(c)) return homeError('Enter the 5-letter room code.');
+  role = 'guest'; code = c;
+  homeError('Connecting...');
+  peer = new Peer(peerOpts);
+  peer.on('open', () => {
+    conn = peer.connect(PREFIX + code, {reliable:true});
+    conn.on('open', () => { homeError(''); banner(''); history.replaceState(null, '', linkFor(code)); });
+    conn.on('data', m => {
+      if (m && m.t==='state') show(m.v);
+      else if (m && m.t==='full') homeError('This room already has two players.');
+    });
+    conn.on('close', () => banner('Lost connection to the game. Reload the page to rejoin.'));
+  });
+  peer.on('error', e => {
+    if (e.type === 'peer-unavailable') homeError('No game found with that code. Check the code, or ask your friend to create a new game.');
+    else homeError('Connection problem: ' + e.type + '. Try again.');
+  });
+}
+function send(m){
+  if (role === 'host') act(0, m);
+  else if (guestOnline()) conn.send(m);
+  else banner('Not connected.');
+}
+function linkFor(c){
+  const u = new URL(location.href); u.search = '';
+  for (const k of ['peerhost','peerport']) if (qs.get(k)) u.searchParams.set(k, qs.get(k));
+  u.searchParams.set('room', c);
+  return u.toString();
+}
+
+// ================= what each player sees =================
+let V = null, sel = null, localDeadline = 0, lastToast = 0, firstView = true;
+
+function rulesHTML(s){
+  return [
+    'Each player gets one secret plan. Every new plan needs about 3 moves to finish from the board at that moment.',
+    'On your turn, either slide any stone (any color) up, down, left or right, any number of empty squares, <b>or</b> drop your plan and draw a new one. Dropping uses your turn.',
+    'You can’t move the stone your opponent just moved straight back to where it came from.',
+    'The moment a plan is true on the board, its owner scores 1 point (even if the other player made the move), everyone sees the finished plan, and its owner draws a new one.',
+    s.secs ? `You have ${s.secs} seconds per turn. If time runs out, your turn is skipped.` : 'There is no time limit per turn.',
+    `First to ${s.goal} point${s.goal>1?'s':''} wins. If both reach it on the same move, the player who moved wins. Players take turns starting each new game.`
+  ].map(t => `<li>${t}</li>`).join('');
+}
+function logText(e, me){
+  const who = pname(e.p, me);
+  if (e.k==='start') return `New game. ${who} ${e.p===me ? 'go' : 'goes'} first.`;
+  if (e.k==='done') return `${who} completed ${planName(e.plan)} (+1)` + (e.by!==e.p ? `, thanks to ${e.by===me ? 'your' : 'your friend’s'} move` : '');
+  if (e.k==='drop') return `${who} dropped a plan and drew a new one`;
+  if (e.k==='time') return `${who} ran out of time`;
+  if (e.k==='win') return e.p===me ? 'You win the game!' : 'Your friend wins the game.';
+  return '';
+}
+function showToast(t){
+  const el = $('#toast'); el.textContent = t; el.classList.add('show');
+  clearTimeout(showToast.h); showToast.h = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// picker (built once)
+$('#picker').innerHTML = FAM.map(f => `<label class="pitem"><input type="checkbox" data-f="${f.id}">${miniHTML(f)}<div><b>${f.name}</b>${f.colored ? ' <span class="small">(any color)</span>' : ''}<br><span class="small">${esc(f.text(COLORS[1],1))}</span></div></label>`).join('');
+function readSettings(){
+  return {goal:+$('#goal').value, secs:+$('#secs').value, fams:[...document.querySelectorAll('#picker input:checked')].map(i => i.dataset.f)};
+}
+const pushSettings = () => send({t:'settings', settings:readSettings()});
+$('#picker').addEventListener('change', pushSettings);
+$('#goal').addEventListener('change', pushSettings);
+$('#secs').addEventListener('change', pushSettings);
+$('#all').addEventListener('click', () => { document.querySelectorAll('#picker input').forEach(i => i.checked = true); pushSettings(); });
+$('#none').addEventListener('click', () => { document.querySelectorAll('#picker input').forEach(i => i.checked = false); pushSettings(); });
+
+function show(v){
+  V = v;
+  if (V.left) localDeadline = Date.now() + V.left; else localDeadline = 0;
+  if (V.toast && V.toast.id !== lastToast){
+    lastToast = V.toast.id;
+    if (!firstView){
+      const t = V.toast.text;
+      showToast(t.p===V.me ? `You completed ${planName(t.plan)}! +1` : `Your friend completed ${planName(t.plan)}`);
+    }
+  }
+  firstView = false;
+  if (V.phase !== 'game' || V.turn !== V.me) sel = null;
+  render();
+}
+
+function render(){
+  if (!V) return;
+  $('#home').hidden = true;
+  $('#lobby').hidden = V.phase !== 'lobby';
+  $('#game').hidden = V.phase === 'lobby';
+  document.querySelectorAll('.rules').forEach(o => o.innerHTML = rulesHTML(V.settings));
+  if (V.phase === 'lobby') renderLobby(); else renderGame();
+}
+
+function renderLobby(){
+  const s = V.settings, me = V.me;
+  $('#roomCode').textContent = code;
+  $('#roomLink').textContent = linkFor(code);
+  if (document.activeElement !== $('#goal')) $('#goal').value = s.goal;
+  if (document.activeElement !== $('#secs')) $('#secs').value = s.secs;
+  document.querySelectorAll('#picker input').forEach(i => { i.checked = s.fams.includes(i.dataset.f); i.closest('.pitem').classList.toggle('off', !i.checked); });
+  const row = i => {
+    const online = V.online[i];
+    const tag = !online ? '<span class="tag">Not joined yet</span>' : V.ready[i] ? '<span class="tag ok">Ready</span>' : '<span class="tag">Not ready</span>';
+    return `<div class="pl"><span><b>${i===me ? 'You' : 'Your friend'}</b></span>${tag}</div>`;
+  };
+  $('#players').innerHTML = row(me) + row(1-me);
+  const poolOk = makePool(s.fams).length >= 3;
+  $('#lobbyErr').textContent = !poolOk ? 'Check at least 3 plans (or one "any color" plan).' : !V.online[1] ? 'Waiting for your friend to join...' : '';
+  const r = $('#ready');
+  r.textContent = V.ready[me] ? 'Not ready' : 'I’m ready';
+  r.className = 'btn ' + (V.ready[me] ? '' : 'go');
+  r.disabled = !poolOk && !V.ready[me];
+}
+
+function renderGame(){
+  const me = V.me, myTurn = V.phase==='game' && V.turn===me;
+  const st = $('#status');
+  st.textContent = V.phase==='over' ? (V.winner===me ? 'You win!' : 'Your friend wins') : myTurn ? 'Your turn' : 'Friend’s turn';
+  st.className = 'status' + (myTurn || (V.phase==='over' && V.winner===me) ? ' mine' : '');
+  $('#score').innerHTML = `<span>You ${V.scores[me]}</span><span class="small">–</span><span>${V.scores[1-me]} Friend</span>`;
+
+  const tg = sel ? targetsFor(V.B, sel[0], sel[1], V.lastMove, V.turn) : [];
+  const isT = (r,c) => tg.some(([y,x]) => y===r && x===c);
+  const lm = V.lastMove;
+  const blockedBack = (r,c) => sel && lm && lm.by !== V.turn && lm.to[0]===sel[0] && lm.to[1]===sel[1] && lm.from[0]===r && lm.from[1]===c;
+  let h = '';
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+    const v = V.B[r][c];
+    let cls = 'cell' + ((r+c)%2 ? ' alt' : '');
+    if (lm && lm.to[0]===r && lm.to[1]===c) cls += ' l';
+    if (lm && lm.from[0]===r && lm.from[1]===c) cls += ' from';
+    if (isT(r,c)) cls += ' t'; else if (blockedBack(r,c)) cls += ' no';
+    const stone = v ? `<div class="st c${v}${sel && sel[0]===r && sel[1]===c ? ' sel' : ''}"></div>` : '';
+    const label = (v ? cap(COLORS[v])+' stone' : (isT(r,c) ? 'Move here' : 'Empty')) + `, row ${r+1}, column ${c+1}`;
+    h += `<button class="${cls}" data-r="${r}" data-c="${c}" aria-label="${label}">${stone}</button>`;
+  }
+  $('#board').innerHTML = h;
+
+  const card = (i, title) => {
+    const p = V.plans[i];
+    const face = p
+      ? `<div class="face"><div style="display:grid;gap:6px;justify-items:center">${miniHTML(famById[p.f], p.col)}<div><b>${esc(planName(p))}</b><br><span class="small">${esc(planText(p))}</span></div></div></div>`
+      : '<div class="face hidden">Hidden</div>';
+    return `<div class="pcard"><h3>${title}</h3>${face}</div>`;
+  };
+  $('#plans').innerHTML = card(me, 'Your plan') + card(1-me, 'Friend’s plan');
+  $('#drop').disabled = !myTurn;
+  $('#drop').parentElement.hidden = V.phase !== 'game';
+  $('#log').innerHTML = V.log.map(e => `<li>${esc(logText(e, me))}</li>`).join('');
+  $('#deck').innerHTML = FAM.filter(f => V.settings.fams.includes(f.id)).map(f =>
+    `<div class="pitem">${miniHTML(f)}<div><b>${f.name}</b>${f.colored ? ' <span class="small">(any color)</span>' : ''}<br><span class="small">${esc(f.text(COLORS[1],1))}</span></div></div>`).join('');
+  $('#overCard').hidden = V.phase !== 'over';
+  if (V.phase==='over') $('#overText').textContent = V.winner===me ? 'You win the game!' : 'Your friend wins the game.';
+  tick();
+}
+
+function tick(){
+  const on = V && V.phase==='game' && V.settings.secs && localDeadline;
+  $('#timer').hidden = !on;
+  if (!on) return;
+  const left = Math.max(0, localDeadline - Date.now());
+  $('#tbar').style.width = `${left / (V.settings.secs*1000) * 100}%`;
+  $('#timer').classList.toggle('low', left < 3000);
+}
+setInterval(tick, 100);
+
+// ================= input =================
+$('#board').addEventListener('click', e => {
+  const b = e.target.closest('.cell'); if (!b || !V || V.phase!=='game' || V.turn!==V.me) return;
+  const r = +b.dataset.r, c = +b.dataset.c;
+  if (V.B[r][c]) sel = (sel && sel[0]===r && sel[1]===c) ? null : [r,c];
+  else if (sel && targetsFor(V.B, sel[0], sel[1], V.lastMove, V.turn).some(([y,x]) => y===r && x===c)) { send({t:'move', from:sel, to:[r,c]}); sel = null; return; }
+  else sel = null;
+  renderGame();
+});
+$('#drop').addEventListener('click', () => send({t:'drop'}));
+$('#ready').addEventListener('click', () => send({t:'ready', v:!V.ready[V.me]}));
+$('#again').addEventListener('click', () => send({t:'lobby'}));
+$('#create').addEventListener('click', createGame);
+$('#join').addEventListener('click', () => joinGame($('#codeIn').value));
+$('#codeIn').addEventListener('keydown', e => { if (e.key==='Enter') joinGame($('#codeIn').value); });
+$('#copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(linkFor(code)); $('#copied').textContent = 'Copied!'; }
+  catch(e){ $('#copied').textContent = 'Copy the link above by hand.'; }
+});
+
+// opened from a shared link: join straight away
+if (qs.get('room')) { $('#codeIn').value = qs.get('room').toUpperCase(); joinGame(qs.get('room')); }
+}
+</script>
+</body>
+</html>
