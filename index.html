@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Secret Plans
-   Idea: a soft stone slab with round wells; glossy coloured stones are the only bright colour on the page.
+   Idea: a deep teal board of square tiles; glossy coloured stones are the only bright colour on the page.
    Everything else is quiet: mist ground, slate ink, space and hairlines instead of boxes.
    Type: Gabarito (rounded, like the stones) for headings and numbers; Figtree for text. */
 :root{
@@ -135,7 +135,8 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
 .timer.off{visibility:hidden}
 
 .slab{background:var(--board);border-radius:20px;padding:10px;box-shadow:0 18px 36px -22px rgba(20,40,42,.6)}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.board{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:5px}
+.board.n7{gap:4px}.board.n7 .cell,.board.n7 .cell::after{border-radius:7px}
 .cell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:10px;background:var(--tileA);display:grid;place-items:center;cursor:pointer}
 .cell.alt{background:var(--tileB)}
 .cell .stone{width:74%;height:74%;transition:transform .14s ease,box-shadow .14s ease}
@@ -145,12 +146,16 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
 .cell.from::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);pointer-events:none}
 .cell.no::before{content:"\00d7";font:700 26px/1 Figtree,sans-serif;color:#ff8a7a}
 
-.mine-plan{display:flex;gap:16px;align-items:center;margin-top:26px}
+.mine-plan{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair)}
+.myplans{margin-top:14px}
+.plans-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:24px}
+.plans-head h2{margin:0}
 .mine-plan .txt{flex:1}
 .mine-plan .txt small{font-size:14px;color:var(--muted);display:block}
 .mine-plan .txt b{font:700 22px/1.15 Gabarito,sans-serif;display:block;margin:2px 0 4px}
 .mine-plan .txt span{font-size:15px;color:var(--muted)}
-.their{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair);font-size:15px;color:var(--muted)}
+.their{display:flex;align-items:center;gap:12px;padding-top:16px;font-size:15px;color:var(--muted)}
+.backs{display:flex;gap:6px;flex:none}
 .their .back{width:46px;height:46px;border-radius:12px;flex:none;background:repeating-linear-gradient(45deg,var(--tileA) 0 5px,var(--tileB) 5px 10px)}
 .their b{color:var(--ink);font-weight:600}
 .dropline{margin-top:8px}
@@ -174,6 +179,28 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
 .toast .stone{width:20px;height:20px}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 @media (prefers-reduced-motion:reduce){.toast,.cell .stone,.switch,.switch::after{transition:none}}
+
+/* plan points */
+.pts{font:700 13px/1 Figtree,sans-serif;color:var(--ink);border:1.5px solid var(--hair);border-radius:999px;padding:5px 9px;white-space:nowrap}
+.mine-plan .drop{min-height:40px;padding:0 14px;font-size:14px;border-color:var(--hair)}
+
+/* segmented choices in settings */
+.seg{display:inline-flex;background:var(--paper);border:1.5px solid var(--hair);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 15px/1 Figtree,sans-serif;min-height:38px;padding:0 13px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--ground)}
+.set .label{display:grid;line-height:1.3}
+.set .label small{font-size:13px;color:var(--muted)}
+.set.stack{flex-wrap:wrap;padding:10px 0}
+
+/* reactions */
+.reacts{display:flex;justify-content:space-between;gap:6px;margin-top:14px}
+.reacts button{flex:1;max-width:58px;aspect-ratio:1;border-radius:50%;border:1.5px solid var(--hair);background:var(--paper);font-size:24px;line-height:1;cursor:pointer;padding:0}
+.reacts button:disabled{opacity:.4}
+.side{position:relative}
+.bubble{position:absolute;top:-6px;font-size:40px;line-height:1;opacity:0;transform:translateY(8px) scale(.6);pointer-events:none;transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.side .bubble{left:52px}.side.r .bubble{left:auto;right:52px}
+.bubble.show{opacity:1;transform:translateY(0) scale(1)}
+@media (prefers-reduced-motion:reduce){.bubble{transition:none}}
 </style>
 </head>
 <body>
@@ -185,10 +212,10 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
   <section id="home">
     <div class="mark" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
     <h1>Secret Plans</h1>
-    <p class="lede">Two phones, one board of stones, and a secret plan each. Finish yours before your friend works it out.</p>
+    <p class="lede">Two phones, one board of stones, and secret plans. Finish yours before your friend works them out.</p>
     <div class="block" style="margin-top:34px">
       <button class="btn solid wide" id="create">Create a game</button>
-      <p class="small" style="margin-top:10px">You'll get a link to send to your friend.</p>
+      <p class="small" style="margin-top:10px">You'll get a link to send to your friend, then choose the settings together.</p>
     </div>
     <div class="block">
       <h2>Join a friend</h2>
@@ -221,10 +248,8 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
     <div class="block">
       <h2>Settings</h2>
       <p class="small">Either of you can change these. A change un-readies both players.</p>
-      <div class="set"><span>Points to win</span>
-        <div class="stepper" data-key="goal"><button data-d="-1" aria-label="Fewer points">&minus;</button><output id="goal"></output><button data-d="1" aria-label="More points">+</button></div></div>
-      <div class="set"><span>Time per turn</span>
-        <div class="stepper" data-key="secs"><button data-d="-1" aria-label="Less time">&minus;</button><output id="secs"></output><button data-d="1" aria-label="More time">+</button></div></div>
+      <div id="settings"></div>
+      <button class="btn quiet" id="reset">Back to default settings</button>
     </div>
     <div class="block">
       <h2>Plans in the deck</h2>
@@ -238,15 +263,17 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
   <!-- GAME -->
   <section id="game" hidden>
     <div class="head">
-      <div class="side"><span class="num" id="myScore">0</span><small>You</small></div>
+      <div class="side"><span class="num" id="myScore">0</span><small>You</small><span class="bubble" id="bubMe"></span></div>
       <div class="turn" id="status"></div>
-      <div class="side r"><span class="num" id="theirScore">0</span><small>Friend</small></div>
+      <div class="side r"><span class="num" id="theirScore">0</span><small>Friend</small><span class="bubble" id="bubThem"></span></div>
     </div>
     <div class="timer" id="timer"><i id="tbar"></i></div>
     <div class="slab"><div class="board" id="board" aria-label="Game board"></div></div>
+    <div class="reacts" id="reacts"></div>
 
-    <div id="plans"></div>
-    <div class="dropline"><button class="btn quiet" id="drop">Drop my plan (uses your turn)</button></div>
+    <div class="plans-head"><h2 id="myPlansTitle">Your plan</h2><span class="small" id="dropsLeft"></span></div>
+    <div class="myplans" id="myPlans"></div>
+    <div class="their" id="theirPlans"></div>
 
     <div class="block" style="margin-top:22px">
       <h2>Recent</h2>
@@ -267,42 +294,45 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
 {
-// ================= plans and board rules =================
+// ================= board basics =================
 const $ = s => document.querySelector(s);
-const N = 5, D = [[1,0],[-1,0],[0,1],[0,-1]];
+const D = [[1,0],[-1,0],[0,1],[0,-1]];
+let N = 5;   // board size of the current game (5, 6 or 7)
+const PER_COLOR = {5:3, 6:4, 7:5};
 const COLORS = {1:'red', 2:'blue', 3:'yellow', 4:'green'};
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const inb = (r,c) => r>=0 && c>=0 && r<N && c<N;
+const cornersOf = () => [[0,0],[0,N-1],[N-1,0],[N-1,N-1]];
 const isCorner = (r,c) => (r===0||r===N-1) && (c===0||c===N-1);
-const CORNERS = [[0,0],[0,4],[4,0],[4,4]];
+const midRows = () => N % 2 ? [(N-1)/2] : [N/2-1, N/2];
+const centers = () => N % 2 ? [[(N-1)/2,(N-1)/2]] : [[N/2-1,N/2-1],[N/2-1,N/2],[N/2,N/2-1],[N/2,N/2]];
 const partner = col => col % 4 + 1;
 const pos = (G,col) => { const s=[]; for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (G[r][c]===col) s.push([r,c]); return s; };
 const touch = (G,r,c,test) => D.some(([a,b]) => inb(r+a,c+b) && test(G[r+a][c+b]));
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const allOrThree = () => PER_COLOR[N] === 3 ? 'All three' : 'Three';
 
-// mini: [row, col, color] where X = plan color, Y = partner color, 0 = any stone, E = must be empty
+// ================= plan families =================
+// mini: [row, col, color] on a 5x5 picture. X = plan color, Y = partner color, 0 = any stone, E = must be empty
 const FAM = [
-  { id:'emptyMiddle', name:'Empty middle', text:() => 'The middle row completely empty',
-    ok:G => G[2].every(v=>!v),
+  { id:'emptyMiddle', name:'Empty middle', text:() => N % 2 ? 'The middle row completely empty' : 'One of the two middle rows completely empty',
+    ok:G => midRows().some(r => G[r].every(v=>!v)),
     mini:[[1,0,0],[1,3,0],[3,1,0],[3,4,0],[2,0,'E'],[2,1,'E'],[2,2,'E'],[2,3,'E'],[2,4,'E']] },
-  { id:'guarded', name:'Guarded center', text:() => 'The center and the 4 squares around it all filled',
-    ok:G => !!(G[2][2] && G[1][2] && G[3][2] && G[2][1] && G[2][3]),
+  { id:'guarded', name:'Guarded center', text:() => N % 2 ? 'The center and the 4 squares around it all filled' : 'One of the 4 center squares and the 4 squares around it all filled',
+    ok:G => centers().some(([r,c]) => G[r][c] && G[r-1][c] && G[r+1][c] && G[r][c-1] && G[r][c+1]),
     mini:[[2,2,0],[1,2,0],[3,2,0],[2,1,0],[2,3,0]] },
   { id:'fourCorners', name:'Four corners', text:() => 'All four corners filled, each a different color',
-    ok:G => { const v = CORNERS.map(([r,c]) => G[r][c]); return v.every(x=>x) && new Set(v).size===4; },
+    ok:G => { const v = cornersOf().map(([r,c]) => G[r][c]); return v.every(x=>x) && new Set(v).size===4; },
     mini:[[0,0,1],[0,4,2],[4,0,3],[4,4,4]] },
-  { id:'line', colored:true, name:'Line', text:x => `All three ${x} stones in a straight touching line`,
-    ok:(G,col) => { const s = pos(G,col); const R = new Set(s.map(p=>p[0])), C = new Set(s.map(p=>p[1]));
-      if (R.size===1){ const x = s.map(p=>p[1]).sort((a,b)=>a-b); return x[2]-x[0]===2; }
-      if (C.size===1){ const y = s.map(p=>p[0]).sort((a,b)=>a-b); return y[2]-y[0]===2; }
-      return false; },
+  { id:'line', colored:true, name:'Line', text:x => `${allOrThree()} ${x} stones in a straight touching line`,
+    ok:(G,col) => pos(G,col).some(([r,c]) => (c+2<N && G[r][c+1]===col && G[r][c+2]===col) || (r+2<N && G[r+1][c]===col && G[r+2][c]===col)),
     mini:[[2,1,'X'],[2,2,'X'],[2,3,'X']] },
-  { id:'diagonal', colored:true, name:'Diagonal', text:x => `All three ${x} stones in a touching diagonal line`,
+  { id:'diagonal', colored:true, name:'Diagonal', text:x => `${allOrThree()} ${x} stones in a touching diagonal line`,
     ok:(G,col) => pos(G,col).some(([r,c]) =>
       (inb(r+2,c+2) && G[r+1][c+1]===col && G[r+2][c+2]===col) || (inb(r+2,c-2) && G[r+1][c-1]===col && G[r+2][c-2]===col)),
     mini:[[1,1,'X'],[2,2,'X'],[3,3,'X']] },
-  { id:'column', colored:true, name:'Column', text:x => `All three ${x} stones in one column, gaps allowed`,
-    ok:(G,col) => new Set(pos(G,col).map(p=>p[1])).size === 1,
+  { id:'column', colored:true, name:'Column', text:x => `${allOrThree()} ${x} stones in one column, gaps allowed`,
+    ok:(G,col) => { const n = {}; for (const [,c] of pos(G,col)) n[c] = (n[c]||0) + 1; return Object.values(n).some(k => k>=3); },
     mini:[[0,2,'X'],[2,2,'X'],[4,2,'X']] },
   { id:'corners', colored:true, name:'Corners', text:x => `${cap(x)} stones in at least two corners`,
     ok:(G,col) => pos(G,col).filter(([r,c]) => isCorner(r,c)).length >= 2,
@@ -316,13 +346,23 @@ const FAM = [
 ];
 const famById = Object.fromEntries(FAM.map(f => [f.id, f]));
 const planOk = (G,p) => !!famById[p.f].ok(G, p.col);
-const planName = p => (p.col ? cap(COLORS[p.col]) + ' ' : '') + famById[p.f].name.toLowerCase().replace(/^./, ch => p.col ? ch : ch.toUpperCase());
+const planName = p => p.col ? `${cap(COLORS[p.col])} ${famById[p.f].name.toLowerCase()}` : famById[p.f].name;
 const planText = p => famById[p.f].text(COLORS[p.col || 1], p.col || 1);
-const same = (a,b) => a && b && a.f===b.f && a.col===b.col;
+const same = (a,b) => !!(a && b && a.f===b.f && a.col===b.col);
+const ptsLabel = n => `${n} point${n>1?'s':''}`;
+// Two plans that can't (or can hardly) be true at the same time never go in the same hand
+function clash(a, b){
+  if (same(a,b)) return true;
+  if (a.col && b.col && a.col===b.col) return true;
+  const pair = (x,y) => (a.f===x && b.f===y) || (a.f===y && b.f===x);
+  if (pair('emptyMiddle','guarded') || pair('fourCorners','corners')) return true;
+  const cl = (c, l) => c.f==='couples' && l.f==='loner' && (l.col===c.col || l.col===partner(c.col));
+  return cl(a,b) || cl(b,a);
+}
 function miniHTML(f, col, big){
   col = col || 1;
   let h = `<div class="mini${big ? ' big' : ''}" aria-hidden="true">`;
-  for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+  for (let r=0;r<5;r++) for (let c=0;c<5;c++){
     const m = f.mini.find(([y,x]) => y===r && x===c);
     if (!m) { h += '<i></i>'; continue; }
     const k = m[2];
@@ -333,6 +373,7 @@ function miniHTML(f, col, big){
   return h + '</div>';
 }
 
+// ================= measuring how many moves a plan needs =================
 // Every board one slide away (changed in place, then restored). Stops early if fn returns true.
 function forMoves(G, fn){
   for (let r=0;r<N;r++) for (let c=0;c<N;c++){
@@ -348,33 +389,83 @@ function forMoves(G, fn){
   }
   return false;
 }
-// Fewest moves to make a plan true: 0..3, or 4 meaning "4 or more"
-function minMoves(G, p){
+// Fewest moves if only the plan's own stones move (other stones stay put). Exact search over those stones.
+let searchUntil = Infinity;   // time limit per plan, so dealing never hangs
+function ownStonesDist(G, p, maxD){
+  const col = p.col, base = G.map(r => r.map(v => v===col ? 0 : v));
+  const start = pos(G,col).map(([r,c]) => r*N+c).sort((a,b)=>a-b);
+  const build = st => { const H = base.map(r=>r.slice()); for (const i of st) H[Math.floor(i/N)][i%N] = col; return H; };
+  let frontier = [start]; const seen = new Set([start.join()]);
+  for (let d=0; d<=maxD; d++){
+    const next = [];
+    for (const st of frontier){
+      if (performance.now() > searchUntil) return 99;
+      const H = build(st);
+      if (famById[p.f].ok(H, col)) return d;
+      if (d === maxD) continue;
+      for (let k=0;k<st.length;k++){
+        const r = Math.floor(st[k]/N), c = st[k]%N;
+        for (const [a,b] of D){
+          let y=r+a, x=c+b;
+          while (inb(y,x) && H[y][x]===0){
+            const ns = st.slice(); ns[k] = y*N+x; ns.sort((a,b)=>a-b);
+            const key = ns.join();
+            if (!seen.has(key)){ seen.add(key); next.push(ns); }
+            y+=a; x+=b;
+          }
+        }
+      }
+    }
+    frontier = next;
+    if (!frontier.length) break;
+  }
+  return 99;
+}
+// Simple counts for the plans that use stones of any color
+function countEstimate(G, p){
+  if (p.f==='emptyMiddle') return Math.min(...midRows().map(r => G[r].filter(v=>v).length));
+  if (p.f==='guarded') return Math.min(...centers().map(([r,c]) => [[r,c],[r-1,c],[r+1,c],[r,c-1],[r,c+1]].filter(([y,x]) => !G[y][x]).length));
+  if (p.f==='fourCorners'){ const v = cornersOf().map(([r,c]) => G[r][c]); const filled = v.filter(x=>x); return (4-filled.length) + 2*(filled.length - new Set(filled).size); }
+  return 99;
+}
+// About how many moves a plan needs from this board. Exact for small numbers, a close estimate for bigger ones.
+function planDist(G, p, maxD){
   const ok = H => planOk(H,p);
   if (ok(G)) return 0;
-  if (forMoves(G, ok)) return 1;
-  if (forMoves(G, H => forMoves(H, ok))) return 2;
-  if (forMoves(G, H => forMoves(H, K => forMoves(K, ok)))) return 3;
-  return 4;
+  const H = G.map(r=>r.slice());
+  if (forMoves(H, ok)) return 1;
+  if (forMoves(H, A => forMoves(A, ok))) return 2;
+  let lb = 3;
+  if (N === 5){ if (forMoves(H, A => forMoves(A, B => forMoves(B, ok)))) return 3; lb = 4; }
+  const est = p.col ? ownStonesDist(G, p, Math.max(maxD, lb)) : countEstimate(G, p);
+  return Math.max(lb, est);
 }
 const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 function makePool(fams){ const pool = []; for (const id of fams){ const f = famById[id]; if (!f) continue; if (f.colored) for (const col of [1,2,3,4]) pool.push({f:id, col}); else pool.push({f:id, col:0}); } return pool; }
-// A plan that needs exactly 3 moves from this board, avoiding the plans in `avoid`
-function deal(G, pool, avoid){
-  const G2 = G.map(r=>r.slice());
-  const cands = shuffle(pool.filter(p => !avoid.some(a => same(a,p))));
-  let fallback = null;
+
+// Deal one plan. avoidSame: plans it must differ from (the opponent's). hand: plans it must not clash with.
+function deal(G, st, avoidSame, hand){
+  const K = st.moves;
+  const target = st.points==='diff' ? K + [0,0,0,0,0,1,1,1,2,2][Math.floor(Math.random()*10)] : K;
+  const cands = shuffle(makePool(st.fams).filter(p => !avoidSame.some(a => same(a,p)) && !hand.some(h => clash(h,p))));
+  const t0 = performance.now();
+  let best = null;
   for (const p of cands){
-    const m = minMoves(G2, p);
-    if (m === 3) return p;
-    if (m === 4 && !fallback) fallback = p;
+    searchUntil = performance.now() + 120;
+    const d = planDist(G, p, target);
+    if (d === target){ best = {p, d}; break; }
+    if (d >= K && d < 99 && (!best || Math.abs(d-target) < Math.abs(best.d-target))) best = {p, d};
+    if (performance.now() - t0 > 350 && best) break;
   }
-  return fallback || cands.find(p => !planOk(G2,p)) || cands[0];
+  searchUntil = Infinity;
+  if (!best){ const p = cands.find(p => !planOk(G,p)) || makePool(st.fams)[0]; best = {p, d:K}; }
+  const pts = st.points==='diff' ? Math.max(1, Math.min(3, best.d - K + 1)) : 1;
+  return {f:best.p.f, col:best.p.col, pts};
 }
-function randomBoard(){
-  const cells = shuffle([...Array(N*N).keys()]);
-  const G = Array.from({length:N}, () => Array(N).fill(0));
-  let k = 0; for (const col of [1,2,3,4]) for (let i=0;i<3;i++){ const v = cells[k++]; G[Math.floor(v/N)][v%N] = col; }
+function randomBoard(n){
+  const cells = shuffle([...Array(n*n).keys()]);
+  const G = Array.from({length:n}, () => Array(n).fill(0));
+  let k = 0; for (const col of [1,2,3,4]) for (let i=0;i<PER_COLOR[n];i++){ const v = cells[k++]; G[Math.floor(v/n)][v%n] = col; }
   return G;
 }
 // Legal targets; the stone the opponent just moved can't go straight back
@@ -386,46 +477,72 @@ function targetsFor(G, r, c, lastMove, turn){
   return out;
 }
 
+// ================= settings =================
+const DEFAULTS = {goal:5, secs:10, size:5, hand:1, mode:'each', moves:3, points:'diff', drops:2, reactions:true, fams:FAM.map(f=>f.id)};
+const CHOICES = {
+  size:   {label:'Board size', type:'seg', opts:[[5,'5×5'],[6,'6×6'],[7,'7×7']]},
+  hand:   {label:'Secret plans each', type:'seg', opts:[[1,'1'],[2,'2'],[3,'3']]},
+  mode:   {label:'Scoring with several plans', type:'seg', opts:[['each','Each on its own'],['all','All at once']], only:s => s.hand>1},
+  moves:  {label:'Moves per plan', hint:'How many moves a new plan needs', type:'seg', opts:[[3,'3'],[4,'4'],[5,'5']]},
+  points: {label:'Plan points', type:'seg', opts:[['diff','By difficulty'],['equal','All equal']]},
+  goal:   {label:'Points to win', type:'step', list:[1,2,3,4,5,6,7,8,9,10,12,15], show:v => v},
+  secs:   {label:'Time per turn', type:'step', list:[0,5,10,15,20,30,45,60,90], show:v => v ? v+' s' : 'Off'},
+  drops:  {label:'Drops per game', hint:'Swapping a plan for a new one', type:'step', list:[-1,0,1,2,3,4,5], show:v => v<0 ? 'Unlimited' : v},
+  reactions:{label:'Quick reactions', hint:'Silent emoji during the game', type:'switch'}
+};
+const ORDER = ['size','hand','mode','moves','points','goal','secs','drops','reactions'];
+function cleanSettings(s){
+  s = s || {};
+  const pick = (k, d) => { const c = CHOICES[k]; const list = c.type==='seg' ? c.opts.map(o=>o[0]) : c.type==='step' ? c.list : [true,false]; return list.includes(s[k]) ? s[k] : d; };
+  const out = {};
+  for (const k of ORDER) out[k] = pick(k, DEFAULTS[k]);
+  out.fams = Array.isArray(s.fams) ? FAM.map(f=>f.id).filter(id => s.fams.includes(id)) : [...DEFAULTS.fams];
+  return out;
+}
+const enoughPlans = s => makePool(s.fams).length >= s.hand*2 + 1;
+
 // ================= host: the one true game state =================
 // The player who creates the room is the host. Their phone runs the game and sends each player only what they may see.
-const DEFAULTS = {goal:3, secs:10, fams:FAM.map(f=>f.id)};
 let S = null;
 function newHostState(){
-  return {phase:'lobby', settings:{...DEFAULTS, fams:[...DEFAULTS.fams]}, ready:[false,false], games:0,
-    B:null, turn:0, plans:[null,null], scores:[0,0], lastMove:null, log:[], winner:null, deadline:0, toast:null, toastId:0};
-}
-function cleanSettings(s){
-  const fams = Array.isArray(s && s.fams) ? s.fams.filter(id => famById[id]) : [];
-  const goal = Math.max(1, Math.min(20, Math.floor(+(s && s.goal)) || 3));
-  const secsRaw = Math.floor(+(s && s.secs));
-  const secs = Math.max(0, Math.min(120, isNaN(secsRaw) ? 10 : secsRaw));
-  return {goal, secs, fams};
+  return {phase:'lobby', settings:cleanSettings(DEFAULTS), ready:[false,false], games:0,
+    B:null, turn:0, plans:[[],[]], drops:[0,0], scores:[0,0], lastMove:null, log:[], winner:null, deadline:0, toast:null, toastId:0};
 }
 function addLog(t){ S.log.unshift(t); S.log = S.log.slice(0,6); }
-function toast(t){ S.toastId++; S.toast = {id:S.toastId, text:t}; }
+function toast(t){ S.toastId++; S.toast = {id:S.toastId, ...t}; }
+const dealFor = (p, keep) => deal(S.B, S.settings, S.plans[1-p], keep);
 
 function startGame(){
-  const pool = makePool(S.settings.fams);
-  let a = null, b = null;
-  for (let tries=0; tries<30 && !(a && b); tries++){ S.B = randomBoard(); a = deal(S.B, pool, []); b = a && deal(S.B, pool, [a]); }
-  S.plans = [a,b]; S.scores = [0,0]; S.lastMove = null; S.winner = null;
+  const st = S.settings;
+  N = st.size;
+  S.B = randomBoard(N);
+  S.plans = [[],[]];
+  for (let i=0;i<st.hand;i++) for (const p of [0,1]) S.plans[p].push(dealFor(p, S.plans[p]));
+  S.scores = [0,0]; S.drops = [st.drops, st.drops]; S.lastMove = null; S.winner = null;
   S.turn = S.games % 2; S.games++;
   S.log = []; addLog({k:'start', p:S.turn});
   S.phase = 'game';
-  S.deadline = S.settings.secs ? Date.now() + S.settings.secs*1000 : 0;
+  S.deadline = st.secs ? Date.now() + st.secs*1000 : 0;
 }
 function nextTurn(){
   if (S.phase !== 'game') return;
   S.turn = 1 - S.turn;
   S.deadline = S.settings.secs ? Date.now() + S.settings.secs*1000 : 0;
 }
+// After a stone move: score plans that are now true, deal replacements, check for a winner.
 function resolveBoard(mover){
-  const pool = makePool(S.settings.fams);
-  const done = [planOk(S.B,S.plans[0]), planOk(S.B,S.plans[1])];
-  for (const i of [0,1]) if (done[i]){
-    S.scores[i]++;
-    addLog({k:'done', p:i, plan:S.plans[i], by:mover});
-    toast({k:'done', p:i, plan:S.plans[i]});
+  const all = S.settings.mode==='all' && S.settings.hand > 1;
+  const finished = [[],[]];
+  for (const i of [0,1]){
+    const done = S.plans[i].map(pl => planOk(S.B, pl));
+    if (all ? done.every(x=>x) : done.some(x=>x)) finished[i] = S.plans[i].map((pl,j) => j).filter(j => all || done[j]);
+  }
+  for (const i of [0,1]) if (finished[i].length){
+    const pls = finished[i].map(j => S.plans[i][j]);
+    const pts = pls.reduce((a,pl) => a + pl.pts, 0);
+    S.scores[i] += pts;
+    addLog({k:'done', p:i, plans:pls, pts, by:mover});
+    toast({p:i, plans:pls, pts});
   }
   const reached = [0,1].filter(i => S.scores[i] >= S.settings.goal);
   if (reached.length){
@@ -434,21 +551,29 @@ function resolveBoard(mover){
     addLog({k:'win', p:S.winner});
     return;
   }
-  for (const i of [0,1]) if (done[i]) S.plans[i] = deal(S.B, pool, [S.plans[i], S.plans[1-i]]);
+  for (const i of [0,1]) for (const j of finished[i]){
+    // the new plan must not clash with the plans this player keeps (or already got as replacements)
+    S.plans[i][j] = dealFor(i, S.plans[i].filter((_,k) => k!==j));
+  }
 }
 
 // All actions from both players go through here (p = 0 host, 1 guest)
 function act(p, m){
   if (!m || typeof m !== 'object') return;
-  if (m.t==='settings' && S.phase==='lobby'){
+  if (m.t==='settings' && S.phase==='lobby' && !S.dealing){
     const next = cleanSettings(m.settings);
     if (JSON.stringify(next) === JSON.stringify(S.settings)) return;
     S.settings = next; S.ready = [false,false];
   }
-  else if (m.t==='ready' && S.phase==='lobby'){
-    if (m.v && makePool(S.settings.fams).length < 3) return;
+  else if (m.t==='ready' && S.phase==='lobby' && !S.dealing){
+    if (m.v && !enoughPlans(S.settings)) return;
     S.ready[p] = !!m.v;
-    if (S.ready[0] && S.ready[1] && guestOnline()) startGame();
+    if (S.ready[0] && S.ready[1] && guestOnline()){
+      // dealing can take a moment on big settings, so tell both players first
+      S.dealing = true; broadcast();
+      setTimeout(() => { startGame(); S.dealing = false; broadcast(); }, 60);
+      return;
+    }
   }
   else if (m.t==='move' && S.phase==='game' && p===S.turn){
     const f = m.from, t = m.to;
@@ -461,7 +586,11 @@ function act(p, m){
     nextTurn();
   }
   else if (m.t==='drop' && S.phase==='game' && p===S.turn){
-    S.plans[p] = deal(S.B, makePool(S.settings.fams), [S.plans[p], S.plans[1-p]]);
+    const j = Math.floor(+m.i);
+    if (!(j >= 0 && j < S.plans[p].length) || S.drops[p]===0) return;
+    const old = S.plans[p][j];
+    S.plans[p][j] = deal(S.B, S.settings, [...S.plans[1-p], old], S.plans[p].filter((_,k) => k!==j));
+    if (S.drops[p] > 0) S.drops[p]--;
     addLog({k:'drop', p});
     nextTurn();
   }
@@ -473,9 +602,9 @@ function act(p, m){
 }
 function viewFor(p){
   const showAll = S.phase === 'over';
-  return {phase:S.phase, settings:S.settings, ready:S.ready, online:[true, guestOnline()], me:p,
-    B:S.B, turn:S.turn, scores:S.scores, lastMove:S.lastMove, log:S.log, winner:S.winner, toast:S.toast,
-    plans:S.plans.map((pl,i) => (i===p || showAll) ? pl : null),
+  return {phase:S.phase, settings:S.settings, ready:S.ready, online:[true, guestOnline()], me:p, dealing:!!S.dealing,
+    B:S.B, turn:S.turn, scores:S.scores, drops:S.drops, lastMove:S.lastMove, log:S.log, winner:S.winner, toast:S.toast,
+    plans:S.plans.map((h,i) => (i===p || showAll) ? h : h.map(() => null)),
     left: S.deadline ? Math.max(0, S.deadline - Date.now()) : 0};
 }
 function broadcast(){
@@ -499,7 +628,15 @@ const guestOnline = () => !!(conn && conn.open);
 const newCode = () => Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 function banner(t){ const b = $('#banner'); b.textContent = t || ''; b.hidden = !t; }
 function homeError(t){ $('#homeErr').textContent = t; }
+const EMOJI = ['\u{1F44D}','\u{1F60F}','\u{1F914}','\u{1F624}','\u{1F602}','\u{1F62E}'];
 
+function onData(m){
+  if (!m || typeof m !== 'object') return;
+  if (m.t==='react') { if (EMOJI.includes(m.e) && V && V.settings.reactions) bubble('#bubThem', m.e); return; }
+  if (role==='host') act(1, m);
+  else if (m.t==='state') show(m.v);
+  else if (m.t==='full') homeError('This game already has two players.');
+}
 function createGame(){
   if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
   role = 'host'; code = newCode(); S = newHostState();
@@ -510,7 +647,7 @@ function createGame(){
     if (guestOnline()) { c.on('open', () => { c.send({t:'full'}); setTimeout(() => c.close(), 500); }); return; }
     conn = c;
     c.on('open', () => { banner(''); broadcast(); });
-    c.on('data', m => { if (c === conn) act(1, m); });
+    c.on('data', m => { if (c === conn) onData(m); });
     c.on('close', () => { if (c === conn){ S.ready[1] = false; banner('Your friend lost connection. They can rejoin with the same link.'); broadcast(); } });
   });
   peer.on('error', e => {
@@ -520,7 +657,6 @@ function createGame(){
   });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
 }
-
 function joinGame(c){
   if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
   c = (c||'').trim().toUpperCase();
@@ -531,10 +667,7 @@ function joinGame(c){
   peer.on('open', () => {
     conn = peer.connect(PREFIX + code, {reliable:true});
     conn.on('open', () => { homeError(''); banner(''); history.replaceState(null, '', linkFor(code)); });
-    conn.on('data', m => {
-      if (m && m.t==='state') show(m.v);
-      else if (m && m.t==='full') homeError('This game already has two players.');
-    });
+    conn.on('data', onData);
     conn.on('close', () => banner('Lost connection to the game. Reload the page to rejoin.'));
   });
   peer.on('error', e => {
@@ -555,24 +688,27 @@ function linkFor(c){
 }
 
 // ================= what each player sees =================
-let V = null, sel = null, localDeadline = 0, lastToast = 0, firstView = true;
+let V = null, sel = null, localDeadline = 0, lastToast = 0, firstView = true, lastReact = 0;
 
 function rulesHTML(s){
   s = s || DEFAULTS;
+  const several = s.hand > 1;
   return [
-    'You each get one secret plan, like “all three red stones in a line”. Every new plan needs about 3 moves to finish.',
-    'On your turn, slide any stone, of any color, as far as you like up, down, left or right. Or drop your plan and draw a new one, which uses your turn.',
+    several ? `You each get ${s.hand} secret plans, like “three red stones in a line”.` : 'You each get a secret plan, like “three red stones in a line”.',
+    s.points==='diff' ? `Every new plan needs ${s.moves} to ${s.moves+2} moves to finish. Each move beyond ${s.moves} is worth an extra point, so plans are worth 1, 2 or 3 points.` : `Every new plan needs about ${s.moves} moves to finish, and is worth 1 point.`,
+    'On your turn, slide any stone, of any color, as far as you like up, down, left or right. Or drop a plan and draw a new one, which uses your turn' + (s.drops<0 ? '.' : ` (you have ${s.drops} drop${s.drops===1?'':'s'} per game).`),
     'You can’t slide the stone your friend just moved straight back to where it was.',
-    'When a plan comes true, its owner scores a point, even if the other player made the move. The finished plan is shown to both of you, and its owner draws a new one.',
+    several && s.mode==='all' ? 'You score only when all your plans are true at the same moment. You get all their points, show them, and draw new ones.' : 'When a plan comes true, its owner scores its points, even if the other player made the move. The finished plan is shown to both of you, and its owner draws a new one.',
     s.secs ? `You have ${s.secs} seconds per turn. If time runs out, your turn is skipped.` : 'There’s no time limit per turn.',
     `First to ${s.goal} point${s.goal>1?'s':''} wins. If you both get there on the same move, whoever moved wins. You take turns going first.`
   ].map(t => `<li>${t}</li>`).join('');
 }
+const plansList = pls => pls.map(planName).join(' and ');
 function logText(e, me){
   const you = e.p===me;
   if (e.k==='start') return you ? 'New game. You go first.' : 'New game. Your friend goes first.';
-  if (e.k==='done') return (you ? 'You finished ' : 'Your friend finished ') + planName(e.plan) + (e.by!==e.p ? (e.by===me ? ', thanks to your move' : ', thanks to their move') : '');
-  if (e.k==='drop') return you ? 'You drew a new plan' : 'Your friend drew a new plan';
+  if (e.k==='done') return (you ? 'You finished ' : 'Your friend finished ') + plansList(e.plans) + ` (+${e.pts})` + (e.by!==e.p ? (e.by===me ? ', thanks to your move' : ', thanks to their move') : '');
+  if (e.k==='drop') return you ? 'You swapped a plan' : 'Your friend swapped a plan';
   if (e.k==='time') return you ? 'You ran out of time' : 'Your friend ran out of time';
   if (e.k==='win') return you ? 'You won the game' : 'Your friend won the game';
   return '';
@@ -583,37 +719,46 @@ function showToast(text, col){
   const el = $('#toast'); el.classList.add('show');
   clearTimeout(showToast.h); showToast.h = setTimeout(() => el.classList.remove('show'), 2800);
 }
+function bubble(sel, e){
+  const b = $(sel); b.textContent = e; b.classList.add('show');
+  clearTimeout(b._h); b._h = setTimeout(() => b.classList.remove('show'), 1800);
+}
 document.querySelectorAll('.rules').forEach(o => o.innerHTML = rulesHTML());
 
-// picker (built once)
-const planRow = (f, extra) => `${miniHTML(f)}<div class="txt"><b>${f.name}${f.colored ? ' <span>(any color)</span>' : ''}</b><span>${esc(f.text(COLORS[1],1))}</span></div>${extra||''}`;
-$('#picker').innerHTML = FAM.map(f => `<label class="prow">${planRow(f, `<input class="switch" type="checkbox" data-f="${f.id}" aria-label="${f.name}">`)}</label>`).join('');
-const GOALS = [1,2,3,4,5,6,7,8,9,10], SECS = [0,5,10,15,20,30,45,60,90];
-function readSettings(){
-  return {goal:+$('#goal').dataset.v, secs:+$('#secs').dataset.v, fams:[...document.querySelectorAll('#picker input:checked')].map(i => i.dataset.f)};
+// ----- lobby settings -----
+function setSetting(k, v){ const s = cleanSettings(V.settings); s[k] = v; send({t:'settings', settings:s}); }
+function settingsHTML(s){
+  return ORDER.filter(k => !CHOICES[k].only || CHOICES[k].only(s)).map(k => {
+    const c = CHOICES[k], v = s[k];
+    const label = `<span class="label">${c.label}${c.hint ? `<small>${c.hint}</small>` : ''}</span>`;
+    if (c.type==='seg') return `<div class="set">${label}<div class="seg" data-k="${k}">${c.opts.map(([ov,ol]) => `<button data-v="${ov}" class="${ov===v?'on':''}" aria-pressed="${ov===v}">${ol}</button>`).join('')}</div></div>`;
+    if (c.type==='step') return `<div class="set">${label}<div class="stepper" data-k="${k}"><button data-d="-1" aria-label="Less">&minus;</button><output>${c.show(v)}</output><button data-d="1" aria-label="More">+</button></div></div>`;
+    return `<div class="set">${label}<input class="switch" type="checkbox" data-k="${k}" ${v?'checked':''} aria-label="${c.label}"></div>`;
+  }).join('');
 }
-const pushSettings = () => send({t:'settings', settings:readSettings()});
-$('#picker').addEventListener('change', pushSettings);
-document.querySelectorAll('.stepper').forEach(st => st.addEventListener('click', e => {
-  const b = e.target.closest('button'); if (!b) return;
-  const key = st.dataset.key, list = key==='goal' ? GOALS : SECS, out = $('#'+key);
-  const cur = +out.dataset.v;
-  let i = list.indexOf(cur); if (i < 0) i = list.findIndex(v => v >= cur);
-  i = Math.max(0, Math.min(list.length-1, i + (+b.dataset.d)));
-  setOut(key, list[i]); pushSettings();
-}));
-function setOut(key, v){ const o = $('#'+key); o.dataset.v = v; o.textContent = key==='secs' ? (v ? v + ' s' : 'Off') : v; }
-$('#all').addEventListener('click', () => { document.querySelectorAll('#picker input').forEach(i => i.checked = true); pushSettings(); });
-$('#none').addEventListener('click', () => { document.querySelectorAll('#picker input').forEach(i => i.checked = false); pushSettings(); });
+$('#settings').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !V) return;
+  const seg = b.closest('.seg'), st = b.closest('.stepper');
+  if (seg){ const k = seg.dataset.k; const opt = CHOICES[k].opts.find(o => String(o[0])===b.dataset.v); if (opt) setSetting(k, opt[0]); }
+  else if (st){ const k = st.dataset.k, list = CHOICES[k].list; const i = Math.max(0, Math.min(list.length-1, list.indexOf(V.settings[k]) + (+b.dataset.d))); setSetting(k, list[i]); }
+});
+$('#settings').addEventListener('change', e => { const i = e.target.closest('input.switch'); if (i && V) setSetting(i.dataset.k, i.checked); });
+$('#reset').addEventListener('click', () => send({t:'settings', settings:cleanSettings(DEFAULTS)}));
+
+const planRow = (f, extra) => `${miniHTML(f)}<div class="txt"><b>${f.name}${f.colored ? ' <span>(any color)</span>' : ''}</b><span>${esc(f.text(COLORS[1],1))}</span></div>${extra||''}`;
+$('#picker').addEventListener('change', () => setSetting('fams', [...document.querySelectorAll('#picker input:checked')].map(i => i.dataset.f)));
+$('#all').addEventListener('click', () => setSetting('fams', FAM.map(f=>f.id)));
+$('#none').addEventListener('click', () => setSetting('fams', []));
 
 function show(v){
   V = v;
+  N = V.B && V.phase!=='lobby' ? V.B.length : V.settings.size;
   localDeadline = V.left ? Date.now() + V.left : 0;
   if (V.toast && V.toast.id !== lastToast){
     lastToast = V.toast.id;
     if (!firstView){
-      const t = V.toast.text;
-      showToast(t.p===V.me ? `You finished ${planName(t.plan)}. +1` : `Your friend finished ${planName(t.plan)}`, t.plan.col);
+      const t = V.toast;
+      showToast((t.p===V.me ? 'You finished ' : 'Your friend finished ') + plansList(t.plans) + `. +${t.pts}`, t.plans[0].col);
     }
   }
   firstView = false;
@@ -635,8 +780,8 @@ function renderLobby(){
   const s = V.settings, me = V.me;
   $('#roomCode').innerHTML = code.split('').map(ch => `<span>${esc(ch)}</span>`).join('');
   $('#roomLink').textContent = linkFor(code);
-  setOut('goal', s.goal); setOut('secs', s.secs);
-  document.querySelectorAll('#picker input').forEach(i => { i.checked = s.fams.includes(i.dataset.f); i.closest('.prow').classList.toggle('off', !i.checked); });
+  $('#settings').innerHTML = settingsHTML(s);
+  $('#picker').innerHTML = FAM.map(f => `<label class="prow${s.fams.includes(f.id) ? '' : ' off'}">${planRow(f, `<input class="switch" type="checkbox" data-f="${f.id}" ${s.fams.includes(f.id)?'checked':''} aria-label="${f.name}">`)}</label>`).join('');
   const row = i => {
     const online = V.online[i];
     const state = !online ? '<em>Not here yet</em>' : V.ready[i] ? '<em class="ok">Ready</em>' : '<em>Not ready</em>';
@@ -644,17 +789,17 @@ function renderLobby(){
     return `<div class="pl">${dot}<b>${i===me ? 'You' : 'Your friend'}</b>${state}</div>`;
   };
   $('#players').innerHTML = row(me) + row(1-me);
-  const poolOk = makePool(s.fams).length >= 3;
-  $('#lobbyErr').textContent = !poolOk ? 'Turn on at least 3 plans, or one "any color" plan.' : !V.online[1] ? 'Send the invite link to your friend.' : '';
-  $('#lobbyErr').style.color = !poolOk ? '' : 'var(--muted)';
+  const ok = enoughPlans(s);
+  $('#lobbyErr').textContent = !ok ? `Turn on more plans: there aren’t enough for ${s.hand} plan${s.hand>1?'s':''} each.` : !V.online[1] ? 'Send the invite link to your friend.' : '';
+  $('#lobbyErr').style.color = !ok ? '' : 'var(--muted)';
   const r = $('#ready');
-  r.textContent = V.ready[me] ? 'Not ready yet' : 'I’m ready';
-  r.className = 'btn wide ' + (V.ready[me] ? '' : 'solid');
-  r.disabled = !poolOk && !V.ready[me];
+  r.textContent = V.dealing ? 'Dealing plans…' : V.ready[me] ? 'Not ready yet' : 'I’m ready';
+  r.className = 'btn wide ' + (V.ready[me] && !V.dealing ? '' : 'solid');
+  r.disabled = V.dealing || (!ok && !V.ready[me]);
 }
 
 function renderGame(){
-  const me = V.me, myTurn = V.phase==='game' && V.turn===me;
+  const me = V.me, myTurn = V.phase==='game' && V.turn===me, s = V.settings;
   const st = $('#status');
   st.textContent = V.phase==='over' ? 'Game over' : myTurn ? 'Your turn' : 'Their turn';
   st.className = 'turn' + (myTurn ? ' mine' : '');
@@ -676,19 +821,29 @@ function renderGame(){
     const label = (v ? cap(COLORS[v])+' stone' : (isT(r,c) ? 'Move here' : 'Empty')) + `, row ${r+1}, column ${c+1}`;
     h += `<button class="${cls}" data-r="${r}" data-c="${c}" aria-label="${label}">${stone}</button>`;
   }
-  $('#board').innerHTML = h;
+  const board = $('#board');
+  board.style.setProperty('--n', N);
+  board.className = 'board n' + N;
+  board.innerHTML = h;
 
-  const mine = V.plans[me], theirs = V.plans[1-me];
-  let ph = '';
-  if (mine) ph += `<div class="mine-plan">${miniHTML(famById[mine.f], mine.col, true)}<div class="txt"><small>Your plan</small><b>${esc(planName(mine))}</b><span>${esc(planText(mine))}</span></div></div>`;
-  ph += theirs
-    ? `<div class="their">${miniHTML(famById[theirs.f], theirs.col)}<span>Your friend’s plan was <b>${esc(planName(theirs))}</b></span></div>`
-    : `<div class="their"><span class="back" aria-hidden="true"></span><span>Your friend’s plan is <b>hidden</b>. Watch their moves.</span></div>`;
-  $('#plans').innerHTML = ph;
-  $('#drop').disabled = !myTurn;
-  $('#drop').parentElement.hidden = V.phase !== 'game';
+  // reactions
+  const rx = $('#reacts');
+  rx.hidden = !s.reactions || V.phase !== 'game';
+  if (!rx.childElementCount) rx.innerHTML = EMOJI.map(e => `<button data-e="${e}" aria-label="Send ${e}">${e}</button>`).join('');
+
+  // my plans
+  const mine = V.plans[me] || [], theirs = V.plans[1-me] || [];
+  const canDrop = myTurn && V.drops[me] !== 0;
+  $('#myPlansTitle').textContent = mine.length > 1 ? 'Your plans' : 'Your plan';
+  $('#dropsLeft').textContent = V.phase!=='game' ? '' : V.drops[me] < 0 ? 'Unlimited drops' : `${V.drops[me]} drop${V.drops[me]===1?'':'s'} left`;
+  $('#myPlans').innerHTML = mine.map((p,i) => `<div class="mine-plan">${miniHTML(famById[p.f], p.col, true)}<div class="txt"><b>${esc(planName(p))}</b><span>${esc(planText(p))}</span></div>
+      <div style="display:grid;gap:8px;justify-items:end"><span class="pts">${ptsLabel(p.pts)}</span>${V.phase==='game' ? `<button class="btn drop" data-drop="${i}" ${canDrop ? '' : 'disabled'}>Drop</button>` : ''}</div></div>`).join('');
+  $('#theirPlans').innerHTML = theirs.every(p => !p)
+    ? `<span class="backs" aria-hidden="true">${theirs.map(() => '<span class="back"></span>').join('')}</span><span>Your friend’s ${theirs.length>1 ? `${theirs.length} plans are` : 'plan is'} <b>hidden</b>. Watch their moves.</span>`
+    : `<span>Your friend’s ${theirs.length>1 ? 'plans were' : 'plan was'} <b>${esc(plansList(theirs))}</b></span>`;
+
   $('#log').innerHTML = V.log.map(e => `<li>${esc(logText(e, me))}</li>`).join('');
-  $('#deck').innerHTML = FAM.filter(f => V.settings.fams.includes(f.id)).map(f => `<div class="prow">${planRow(f)}</div>`).join('');
+  $('#deck').innerHTML = FAM.filter(f => s.fams.includes(f.id)).map(f => `<div class="prow">${planRow(f)}</div>`).join('');
   if (V.phase==='over'){
     $('#overText').textContent = V.winner===me ? 'You win' : 'Your friend wins';
     $('#overScore').textContent = `${V.scores[me]} to ${V.scores[1-me]}`;
@@ -715,7 +870,14 @@ $('#board').addEventListener('click', e => {
   else sel = null;
   renderGame();
 });
-$('#drop').addEventListener('click', () => send({t:'drop'}));
+$('#myPlans').addEventListener('click', e => { const b = e.target.closest('[data-drop]'); if (b && !b.disabled) send({t:'drop', i:+b.dataset.drop}); });
+$('#reacts').addEventListener('click', e => {
+  const b = e.target.closest('[data-e]'); if (!b || !V || !V.settings.reactions) return;
+  if (Date.now() - lastReact < 1200) return;
+  lastReact = Date.now();
+  bubble('#bubMe', b.dataset.e);
+  if (guestOnline()) conn.send({t:'react', e:b.dataset.e});
+});
 $('#ready').addEventListener('click', () => send({t:'ready', v:!V.ready[V.me]}));
 $('#again').addEventListener('click', () => send({t:'lobby'}));
 $('#create').addEventListener('click', createGame);
