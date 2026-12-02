@@ -3,186 +3,266 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e6eae8">
 <title>Secret Plans</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Secret Plans: two phones, one shared board of stones, one secret plan each.
-   Calm stone-garden look: deep teal felt, four clear stone colours, one coral accent. */
-:root{color-scheme:light dark;
-  --bg:light-dark(#eef2f0,#0f1615);--ink:light-dark(#13201e,#e6eeeb);--muted:light-dark(#566965,#93a6a2);
-  --panel:light-dark(#ffffff,#162120);--line:light-dark(#d5ddd9,#26332f);
-  --felt:#1c4542;--t1:#255451;--t2:#2a5c58;--accent:#ff6a3d;--good:#2f9e63;
-  --red:#e0533d;--blue:#3a7bd5;--yellow:#f2c14e;--green:#3fa66b;--any:#8a9894}
+/* Secret Plans
+   Idea: a soft stone slab with round wells; glossy coloured stones are the only bright colour on the page.
+   Everything else is quiet: mist ground, slate ink, space and hairlines instead of boxes.
+   Type: Gabarito (rounded, like the stones) for headings and numbers; Figtree for text. */
+:root{
+  color-scheme:light;
+  --ground:#e6eae8; --slab:#d3dad7; --well:#c3ccc8; --hair:#cfd6d3; --paper:#f2f4f3;
+  --ink:#1e2b30; --muted:#64757a; --soft:#8a989b;
+  --red:#d9483b; --blue:#2f6fd0; --yellow:#eab52c; --green:#2e9a62;
+  --wellshade:rgba(30,43,48,.22); --welllight:rgba(255,255,255,.55);
+  --board:#1d3c3e; --tileA:#28514f; --tileB:#2d5856;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){
+  :root{color-scheme:dark;
+    --ground:#151b1d; --slab:#222b2d; --well:#192022; --hair:#2a3336; --paper:#1c2426;
+    --ink:#e4eae8; --muted:#9aa8aa; --soft:#748285;
+    --wellshade:rgba(0,0,0,.55); --welllight:rgba(255,255,255,.05)}
+}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:1000px;margin:0 auto;padding:20px max(4vw,14px) 60px}
-h1{font:700 clamp(28px,6vw,40px)/1.05 Sora,Inter,sans-serif;margin:0 0 4px}
-h2{font:600 17px Sora,Inter,sans-serif;margin:0 0 10px}
-.sub{color:var(--muted);margin:0 0 18px}
-.small{color:var(--muted);font-size:14px}
-.err{color:var(--accent);font-size:14px;font-weight:600}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-.stack{display:grid;gap:14px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
-@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
-button.btn{font:600 15px Inter,sans-serif;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
-button.btn.main{background:var(--felt);color:#fff;border-color:var(--felt)}
-button.btn.go{background:var(--good);color:#fff;border-color:var(--good)}
-button.btn:disabled{opacity:.45;cursor:default}
-button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-input[type=text],input[type=number]{font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-input[type=text]{text-transform:uppercase;letter-spacing:.1em;width:9em}
-input[type=number]{width:100px}
-label.f{display:grid;gap:4px;font-size:14px;color:var(--muted)}
-.code{font:700 34px/1 Sora,Inter,sans-serif;letter-spacing:.12em}
-.link{font-size:14px;overflow-wrap:anywhere;color:var(--muted)}
-.players{display:grid;gap:8px}
-.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
-.tag{font-size:13px;font-weight:600;padding:3px 10px;border-radius:20px;background:var(--line);color:var(--ink);white-space:nowrap}
-.tag.ok{background:var(--good);color:#fff}
-ol{margin:0;padding-left:20px}ol li{margin:5px 0}
-details summary{cursor:pointer;font-weight:600;min-height:32px}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:460px;margin:0 auto;padding:28px 20px 120px}
+h1,h2,.num{font-family:Gabarito,Figtree,sans-serif}
+h1{font-size:44px;line-height:1;font-weight:800;margin:0;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 12px}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+.err{font-size:14px;color:var(--red);font-weight:600;min-height:1.4em}
+section+section,.block+.block{margin-top:30px}
+.block{padding-top:26px;border-top:1px solid var(--hair)}
+.block.first{border-top:0;padding-top:0}
 
-.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.pitem{display:flex;gap:12px;align-items:center;font-size:14px;line-height:1.35;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
-label.pitem{cursor:pointer}
-.pitem input{width:22px;height:22px;flex:none}
-.pitem.off{opacity:.45}
-.mini{display:grid;grid-template-columns:repeat(5,9px);gap:2px;flex:none}
-.mini b{width:9px;height:9px;border-radius:2px;background:var(--line)}
-.mini b.f{border-radius:50%}
-.mini b.e{background:transparent;box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* buttons */
+.btn{appearance:none;font:600 16px/1 Figtree,sans-serif;min-height:52px;padding:0 22px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.btn.solid{background:var(--ink);color:var(--ground)}
+.btn.wide{width:100%}
+.btn.quiet{border-color:transparent;min-height:44px;padding:0 4px;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:active:not(:disabled){transform:translateY(1px)}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:3px}
 
-.table{background:var(--felt);border-radius:16px;padding:10px;box-shadow:0 18px 40px -18px rgba(0,0,0,.5)}
-.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;aspect-ratio:1}
-.cell{position:relative;display:grid;place-items:center;border:0;padding:0;border-radius:8px;background:var(--t1);cursor:pointer;aspect-ratio:1}
-.cell.alt{background:var(--t2)}
-.cell.l{box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
-.cell.from{box-shadow:inset 0 0 0 2px rgba(255,255,255,.15)}
-.cell.t::before{content:"";width:24%;height:24%;border-radius:50%;background:rgba(255,255,255,.55)}
-.cell.no::before{content:"×";color:var(--accent);font:700 28px/1 Inter,sans-serif}
-.st{width:72%;height:72%;border-radius:50%;transition:transform .15s;box-shadow:0 3px 0 rgba(0,0,0,.35),0 6px 10px rgba(0,0,0,.3)}
-.st.sel{transform:translateY(-4px);outline:3px solid #fff;outline-offset:3px}
-.c1{background:radial-gradient(circle at 35% 30%,#ff9a85,var(--red) 60%,#a8321f)}
-.c2{background:radial-gradient(circle at 35% 30%,#8fb8f5,var(--blue) 60%,#22529a)}
-.c3{background:radial-gradient(circle at 35% 30%,#fff0b8,var(--yellow) 60%,#c4922a)}
-.c4{background:radial-gradient(circle at 35% 30%,#93dcae,var(--green) 60%,#226e44)}
+/* stones, used everywhere */
+.stone{border-radius:50%;flex:none;box-shadow:0 2px 3px rgba(0,0,0,.22),inset 0 -2px 3px rgba(0,0,0,.18)}
+.s1{background:radial-gradient(circle at 34% 28%,#ffb3a6 0,var(--red) 45%,#a3291d 100%)}
+.s2{background:radial-gradient(circle at 34% 28%,#a9c8ff 0,var(--blue) 45%,#1c4a93 100%)}
+.s3{background:radial-gradient(circle at 34% 28%,#fff3c4 0,var(--yellow) 45%,#b07f12 100%)}
+.s4{background:radial-gradient(circle at 34% 28%,#a6e8c2 0,var(--green) 45%,#1a6a41 100%)}
+.s0{background:radial-gradient(circle at 34% 28%,#d9dfdd 0,#8f9c9f 50%,#5c6a6d 100%)}
 
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.status{font:600 19px/1.3 Sora,Inter,sans-serif}
-.status.mine{color:var(--good)}
-.score{display:flex;gap:12px;font-weight:600;white-space:nowrap}
-.timer{height:8px;border-radius:6px;background:var(--line);margin:0 0 10px;overflow:hidden}
-.timer i{display:block;height:100%;width:100%;background:var(--felt);border-radius:6px}
-.timer.low i{background:var(--accent)}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pcard{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;align-content:start;background:var(--bg)}
-.pcard h3{margin:0;font:600 14px Sora,Inter,sans-serif}
-.face{min-height:104px;border-radius:10px;display:grid;place-items:center;text-align:center;padding:8px;font-size:14px;background:var(--panel);border:1px solid var(--line)}
-.face.hidden{background:repeating-linear-gradient(45deg,var(--t1) 0 8px,var(--t2) 8px 16px);color:#fff;font-weight:600;border:0}
-.log{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:14px}
-.log li:first-child{font-weight:600}
-.banner{background:var(--accent);color:#fff;font-weight:600;border-radius:10px;padding:10px 14px;margin-bottom:12px}
-.over{border:2px solid var(--good)}
+/* home */
+.mark{display:flex;gap:6px;margin-bottom:18px}
+.mark .stone{width:16px;height:16px}
+.lede{font-size:18px;color:var(--muted);margin-top:12px;max-width:30ch}
+.joinrow{display:flex;gap:10px}
+.codein{flex:1;font:700 24px/1 Gabarito,sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;min-height:52px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);padding:0 14px}
+.codein::placeholder{color:var(--soft);letter-spacing:.3em}
 
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9;
-  background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:15px;
-  box-shadow:0 10px 30px rgba(0,0,0,.3);transition:opacity .25s,transform .25s;max-width:calc(100% - 28px);text-align:center}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-@media(prefers-reduced-motion:reduce){.toast,.st{transition:none}}
+/* lobby */
+.code{display:flex;gap:8px;margin:4px 0 14px}
+.code span{flex:1;aspect-ratio:1;max-width:62px;display:grid;place-items:center;border-radius:10px;background:var(--tileA);color:#fff;font:800 26px/1 Gabarito,sans-serif}
+.code span:nth-child(even){background:var(--tileB)}
+.share{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.players{display:grid}
+.pl{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--hair)}
+.pl:last-child{border-bottom:0}
+.pl .stone{width:18px;height:18px}
+.pl .well{width:18px;height:18px;border-radius:50%;background:var(--well);box-shadow:inset 0 2px 3px var(--wellshade)}
+.pl b{font-weight:600;flex:1}
+.pl em{font-style:normal;font-size:14px;color:var(--muted)}
+.pl em.ok{color:var(--green);font-weight:600}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--hair)}
+.set:last-of-type{border-bottom:0}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);font:600 22px/1 Figtree,sans-serif;cursor:pointer}
+.stepper output{min-width:3.2em;text-align:center;font:700 20px/1 Gabarito,sans-serif}
+
+/* plan rows (picker and deck) */
+.plist{display:grid}
+.prow{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.prow:last-child{border-bottom:0}
+.prow .txt{flex:1;line-height:1.35}
+.prow .txt b{font-weight:600;display:block}
+.prow .txt span{font-size:14px;color:var(--muted)}
+label.prow{cursor:pointer}
+label.prow.off .mini,label.prow.off .txt{opacity:.38}
+.switch{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--well);box-shadow:inset 0 2px 4px var(--wellshade);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch:checked{background:var(--ink)}
+.switch:checked::after{transform:translateX(18px)}
+.tiny{display:flex;gap:14px;margin-bottom:4px}
+
+/* mini plan pictures: a 5x5 of tiny wells */
+.mini{display:grid;grid-template-columns:repeat(5,8px);gap:3px;flex:none}
+.mini i{width:8px;height:8px;border-radius:2px}
+.mini i.stone{border-radius:50%}
+.mini i:not(.stone){background:var(--well)}
+.mini i.e{border-radius:2px}
+.mini i.stone{box-shadow:0 1px 1px rgba(0,0,0,.2)}
+.mini i.e{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red)}
+.mini.big{grid-template-columns:repeat(5,12px);gap:4px}
+.mini.big i{width:12px;height:12px}
+
+details{border-top:1px solid var(--hair);padding-top:18px;margin-top:30px}
+details summary{cursor:pointer;font:700 18px/1.2 Gabarito,sans-serif;min-height:32px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";font-size:24px;color:var(--muted)}
+details[open] summary::after{content:"\2212"}
+ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
+
+/* game */
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.side{display:flex;flex-direction:column;line-height:1.1}
+.side.r{align-items:flex-end;text-align:right}
+.side .num{font-size:38px;font-weight:800}
+.side small{font-size:14px;color:var(--muted)}
+.turn{font:600 15px/1 Figtree,sans-serif;padding:10px 16px;border-radius:999px;border:1.5px solid var(--hair);color:var(--muted);white-space:nowrap}
+.turn.mine{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.timer{height:3px;border-radius:3px;background:var(--hair);margin:16px 0 18px;overflow:hidden}
+.timer i{display:block;height:100%;width:100%;background:var(--ink)}
+.timer.low i{background:var(--red)}
+.timer.off{visibility:hidden}
+
+.slab{background:var(--board);border-radius:20px;padding:10px;box-shadow:0 18px 36px -22px rgba(20,40,42,.6)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.cell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:10px;background:var(--tileA);display:grid;place-items:center;cursor:pointer}
+.cell.alt{background:var(--tileB)}
+.cell .stone{width:74%;height:74%;transition:transform .14s ease,box-shadow .14s ease}
+.cell .stone.sel{transform:translateY(-4px);box-shadow:0 8px 12px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.18);outline:2.5px solid #fff;outline-offset:3px}
+.cell.t::before{content:"";width:22%;height:22%;border-radius:50%;background:#fff;opacity:.6}
+.cell.l::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);pointer-events:none}
+.cell.from::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);pointer-events:none}
+.cell.no::before{content:"\00d7";font:700 26px/1 Figtree,sans-serif;color:#ff8a7a}
+
+.mine-plan{display:flex;gap:16px;align-items:center;margin-top:26px}
+.mine-plan .txt{flex:1}
+.mine-plan .txt small{font-size:14px;color:var(--muted);display:block}
+.mine-plan .txt b{font:700 22px/1.15 Gabarito,sans-serif;display:block;margin:2px 0 4px}
+.mine-plan .txt span{font-size:15px;color:var(--muted)}
+.their{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--hair);font-size:15px;color:var(--muted)}
+.their .back{width:46px;height:46px;border-radius:12px;flex:none;background:repeating-linear-gradient(45deg,var(--tileA) 0 5px,var(--tileB) 5px 10px)}
+.their b{color:var(--ink);font-weight:600}
+.dropline{margin-top:8px}
+
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+.log li:first-child{color:var(--ink);font-weight:600}
+
+.notice{background:var(--ink);color:var(--ground);border-radius:var(--r);padding:12px 16px;font-size:15px;margin-bottom:20px}
+
+/* end of game sheet */
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:0 12px 12px;pointer-events:none}
+.sheet>div{pointer-events:auto;width:100%;max-width:440px;background:var(--paper);border-radius:24px;padding:22px 22px 18px;box-shadow:0 -10px 40px rgba(0,0,0,.18);display:grid;gap:14px;text-align:center}
+.sheet h2{font-size:30px;margin:0}
+.sheet .stones{display:flex;gap:6px;justify-content:center}
+.sheet .stones .stone{width:14px;height:14px}
+
+/* small message when a plan is done */
+.toast{position:fixed;left:50%;top:16px;z-index:9;transform:translate(-50%,-140%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);padding:10px 18px 10px 12px;border-radius:999px;font-weight:600;font-size:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:calc(100% - 24px);pointer-events:none;visibility:hidden}
+.toast .stone{width:20px;height:20px}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+@media (prefers-reduced-motion:reduce){.toast,.cell .stone,.switch,.switch::after{transition:none}}
 </style>
 </head>
 <body>
+<div class="toast" id="toast" role="status" aria-live="polite"><span class="stone s0" id="toastDot"></span><span id="toastText"></span></div>
 <div class="wrap">
-  <h1>Secret Plans</h1>
-  <p class="sub">Two phones, one shared board of stones, one secret plan each.</p>
-  <div id="banner" class="banner" hidden></div>
+  <div id="banner" class="notice" hidden></div>
 
   <!-- HOME -->
-  <section id="home" class="stack">
-    <div class="card stack">
-      <h2>Start a game</h2>
-      <p class="small" style="margin:0">Create a room, then send the link or code to your friend.</p>
-      <div><button class="btn main" id="create">Create game</button></div>
+  <section id="home">
+    <div class="mark" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
+    <h1>Secret Plans</h1>
+    <p class="lede">Two phones, one board of stones, and a secret plan each. Finish yours before your friend works it out.</p>
+    <div class="block" style="margin-top:34px">
+      <button class="btn solid wide" id="create">Create a game</button>
+      <p class="small" style="margin-top:10px">You'll get a link to send to your friend.</p>
     </div>
-    <div class="card stack">
+    <div class="block">
       <h2>Join a friend</h2>
-      <div class="row">
-        <input type="text" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" aria-label="Room code">
+      <div class="joinrow">
+        <input class="codein" type="text" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">
         <button class="btn" id="join">Join</button>
       </div>
+      <p class="err" id="homeErr" style="margin-top:10px"></p>
     </div>
-    <div class="err" id="homeErr"></div>
+    <details><summary>How to play</summary><ol class="rules"></ol></details>
   </section>
 
   <!-- LOBBY -->
-  <section id="lobby" class="stack" hidden>
-    <div class="cols">
-      <div class="stack">
-        <div class="card stack">
-          <div>
-            <div class="small">Room code</div>
-            <div class="code" id="roomCode"></div>
-          </div>
-          <div class="link" id="roomLink"></div>
-          <div class="row"><button class="btn" id="copy">Copy link</button><span class="small" id="copied"></span></div>
-        </div>
-        <div class="card stack">
-          <h2>Players</h2>
-          <div class="players" id="players"></div>
-          <button class="btn go" id="ready">I'm ready</button>
-          <div class="err" id="lobbyErr"></div>
-        </div>
-        <div class="card stack">
-          <h2>Settings</h2>
-          <p class="small" style="margin:0">Both players can change these. Any change resets "ready".</p>
-          <div class="row">
-            <label class="f">Points to win<input type="number" id="goal" min="1" max="20"></label>
-            <label class="f">Seconds per turn<input type="number" id="secs" min="0" max="120"></label>
-          </div>
-          <p class="small" style="margin:0">Set seconds to 0 for no timer.</p>
-        </div>
+  <section id="lobby" hidden>
+    <div class="block first">
+      <p class="small">Room code</p>
+      <div class="code" id="roomCode" aria-label="Room code"></div>
+      <div class="share">
+        <button class="btn" id="copy">Copy invite link</button>
+        <span class="small" id="copied"></span>
       </div>
-      <div class="card"><h2>Rules</h2><ol class="rules"></ol></div>
+      <p class="small" id="roomLink" style="margin-top:10px;overflow-wrap:anywhere"></p>
     </div>
-    <div class="card stack">
+    <div class="block">
+      <h2>Players</h2>
+      <div class="players" id="players"></div>
+      <button class="btn solid wide" id="ready" style="margin-top:16px">I'm ready</button>
+      <p class="err" id="lobbyErr" style="margin-top:10px"></p>
+    </div>
+    <div class="block">
+      <h2>Settings</h2>
+      <p class="small">Either of you can change these. A change un-readies both players.</p>
+      <div class="set"><span>Points to win</span>
+        <div class="stepper" data-key="goal"><button data-d="-1" aria-label="Fewer points">&minus;</button><output id="goal"></output><button data-d="1" aria-label="More points">+</button></div></div>
+      <div class="set"><span>Time per turn</span>
+        <div class="stepper" data-key="secs"><button data-d="-1" aria-label="Less time">&minus;</button><output id="secs"></output><button data-d="1" aria-label="More time">+</button></div></div>
+    </div>
+    <div class="block">
       <h2>Plans in the deck</h2>
-      <p class="small" style="margin:0">Uncheck plans to remove them. "Any color" plans come in 4 versions, one per color (the picture shows red as an example).</p>
-      <div class="row"><button class="btn" id="all">Check all</button><button class="btn" id="none">Uncheck all</button></div>
+      <p class="small">"Any color" plans come in four versions, one per stone color.</p>
+      <div class="tiny"><button class="btn quiet" id="all">Turn all on</button><button class="btn quiet" id="none">Turn all off</button></div>
       <div class="plist" id="picker"></div>
     </div>
+    <details><summary>How to play</summary><ol class="rules"></ol></details>
   </section>
 
   <!-- GAME -->
   <section id="game" hidden>
-    <div class="cols">
-      <div>
-        <div class="top">
-          <div class="status" id="status"></div>
-          <div class="score" id="score"></div>
-        </div>
-        <div class="timer" id="timer"><i id="tbar"></i></div>
-        <div class="table"><div class="board" id="board" aria-label="Game board"></div></div>
-      </div>
-      <div class="stack">
-        <div class="card stack" id="overCard" hidden>
-          <div class="status" id="overText"></div>
-          <button class="btn main" id="again">Back to lobby</button>
-        </div>
-        <div class="card">
-          <div class="plans" id="plans"></div>
-          <div style="margin-top:10px"><button class="btn" id="drop">Drop my plan (uses my turn)</button></div>
-        </div>
-        <div class="card"><h2>What happened</h2><ul class="log" id="log"></ul></div>
-        <div class="card"><h2>Plans in this game</h2><div class="plist" id="deck"></div></div>
-        <div class="card"><details><summary>Rules</summary><ol class="rules"></ol></details></div>
-      </div>
+    <div class="head">
+      <div class="side"><span class="num" id="myScore">0</span><small>You</small></div>
+      <div class="turn" id="status"></div>
+      <div class="side r"><span class="num" id="theirScore">0</span><small>Friend</small></div>
     </div>
+    <div class="timer" id="timer"><i id="tbar"></i></div>
+    <div class="slab"><div class="board" id="board" aria-label="Game board"></div></div>
+
+    <div id="plans"></div>
+    <div class="dropline"><button class="btn quiet" id="drop">Drop my plan (uses your turn)</button></div>
+
+    <div class="block" style="margin-top:22px">
+      <h2>Recent</h2>
+      <ul class="log" id="log"></ul>
+    </div>
+    <details><summary>Plans in this game</summary><div class="plist" id="deck"></div></details>
+    <details><summary>How to play</summary><ol class="rules"></ol></details>
   </section>
 </div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="overCard" hidden><div>
+  <div class="stones" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
+  <h2 id="overText"></h2>
+  <p class="small" id="overScore"></p>
+  <button class="btn solid wide" id="again">Back to the lobby</button>
+</div></div>
 
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
 <script>
@@ -191,7 +271,6 @@ label.pitem{cursor:pointer}
 const $ = s => document.querySelector(s);
 const N = 5, D = [[1,0],[-1,0],[0,1],[0,-1]];
 const COLORS = {1:'red', 2:'blue', 3:'yellow', 4:'green'};
-const HEX = {0:'var(--any)', 1:'var(--red)', 2:'var(--blue)', 3:'var(--yellow)', 4:'var(--green)'};
 const cap = s => s[0].toUpperCase() + s.slice(1);
 const inb = (r,c) => r>=0 && c>=0 && r<N && c<N;
 const isCorner = (r,c) => (r===0||r===N-1) && (c===0||c===N-1);
@@ -206,7 +285,7 @@ const FAM = [
   { id:'emptyMiddle', name:'Empty middle', text:() => 'The middle row completely empty',
     ok:G => G[2].every(v=>!v),
     mini:[[1,0,0],[1,3,0],[3,1,0],[3,4,0],[2,0,'E'],[2,1,'E'],[2,2,'E'],[2,3,'E'],[2,4,'E']] },
-  { id:'guarded', name:'Guarded center', text:() => 'The center square and all 4 squares around it filled',
+  { id:'guarded', name:'Guarded center', text:() => 'The center and the 4 squares around it all filled',
     ok:G => !!(G[2][2] && G[1][2] && G[3][2] && G[2][1] && G[2][3]),
     mini:[[2,2,0],[1,2,0],[3,2,0],[2,1,0],[2,3,0]] },
   { id:'fourCorners', name:'Four corners', text:() => 'All four corners filled, each a different color',
@@ -222,7 +301,7 @@ const FAM = [
     ok:(G,col) => pos(G,col).some(([r,c]) =>
       (inb(r+2,c+2) && G[r+1][c+1]===col && G[r+2][c+2]===col) || (inb(r+2,c-2) && G[r+1][c-1]===col && G[r+2][c-2]===col)),
     mini:[[1,1,'X'],[2,2,'X'],[3,3,'X']] },
-  { id:'column', colored:true, name:'Column', text:x => `All three ${x} stones in the same column (gaps allowed)`,
+  { id:'column', colored:true, name:'Column', text:x => `All three ${x} stones in one column, gaps allowed`,
     ok:(G,col) => new Set(pos(G,col).map(p=>p[1])).size === 1,
     mini:[[0,2,'X'],[2,2,'X'],[4,2,'X']] },
   { id:'corners', colored:true, name:'Corners', text:x => `${cap(x)} stones in at least two corners`,
@@ -237,19 +316,19 @@ const FAM = [
 ];
 const famById = Object.fromEntries(FAM.map(f => [f.id, f]));
 const planOk = (G,p) => !!famById[p.f].ok(G, p.col);
-const planName = p => (p.col ? cap(COLORS[p.col]) + ' ' : '') + famById[p.f].name;
+const planName = p => (p.col ? cap(COLORS[p.col]) + ' ' : '') + famById[p.f].name.toLowerCase().replace(/^./, ch => p.col ? ch : ch.toUpperCase());
 const planText = p => famById[p.f].text(COLORS[p.col || 1], p.col || 1);
 const same = (a,b) => a && b && a.f===b.f && a.col===b.col;
-function miniHTML(f, col){
+function miniHTML(f, col, big){
   col = col || 1;
-  let h = '<div class="mini" aria-hidden="true">';
+  let h = `<div class="mini${big ? ' big' : ''}" aria-hidden="true">`;
   for (let r=0;r<N;r++) for (let c=0;c<N;c++){
     const m = f.mini.find(([y,x]) => y===r && x===c);
-    if (!m) { h += '<b></b>'; continue; }
+    if (!m) { h += '<i></i>'; continue; }
     const k = m[2];
-    if (k==='E') { h += '<b class="e"></b>'; continue; }
+    if (k==='E') { h += '<i class="e"></i>'; continue; }
     const v = k==='X' ? col : k==='Y' ? partner(col) : k;
-    h += `<b class="f" style="background:${HEX[v]}"></b>`;
+    h += `<i class="stone s${v}"></i>`;
   }
   return h + '</div>';
 }
@@ -310,7 +389,7 @@ function targetsFor(G, r, c, lastMove, turn){
 // ================= host: the one true game state =================
 // The player who creates the room is the host. Their phone runs the game and sends each player only what they may see.
 const DEFAULTS = {goal:3, secs:10, fams:FAM.map(f=>f.id)};
-let S = null;   // host state
+let S = null;
 function newHostState(){
   return {phase:'lobby', settings:{...DEFAULTS, fams:[...DEFAULTS.fams]}, ready:[false,false], games:0,
     B:null, turn:0, plans:[null,null], scores:[0,0], lastMove:null, log:[], winner:null, deadline:0, toast:null, toastId:0};
@@ -322,9 +401,8 @@ function cleanSettings(s){
   const secs = Math.max(0, Math.min(120, isNaN(secsRaw) ? 10 : secsRaw));
   return {goal, secs, fams};
 }
-function addLog(t){ S.log.unshift(t); S.log = S.log.slice(0,8); }
+function addLog(t){ S.log.unshift(t); S.log = S.log.slice(0,6); }
 function toast(t){ S.toastId++; S.toast = {id:S.toastId, text:t}; }
-const pname = (i, viewer) => i===viewer ? 'You' : 'Your friend';
 
 function startGame(){
   const pool = makePool(S.settings.fams);
@@ -423,45 +501,45 @@ function banner(t){ const b = $('#banner'); b.textContent = t || ''; b.hidden = 
 function homeError(t){ $('#homeErr').textContent = t; }
 
 function createGame(){
-  if (typeof Peer === 'undefined') return homeError('Could not load the connection library. Check your internet and reload.');
+  if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
   role = 'host'; code = newCode(); S = newHostState();
-  homeError('Creating room...');
+  homeError(''); $('#create').disabled = true; $('#create').textContent = 'Creating…';
   peer = new Peer(PREFIX + code, peerOpts);
-  peer.on('open', () => { homeError(''); broadcast(); });
+  peer.on('open', () => broadcast());
   peer.on('connection', c => {
     if (guestOnline()) { c.on('open', () => { c.send({t:'full'}); setTimeout(() => c.close(), 500); }); return; }
     conn = c;
     c.on('open', () => { banner(''); broadcast(); });
     c.on('data', m => { if (c === conn) act(1, m); });
-    c.on('close', () => { if (c === conn){ S.ready[1] = false; banner('Your friend disconnected. They can rejoin with the same link.'); broadcast(); } });
+    c.on('close', () => { if (c === conn){ S.ready[1] = false; banner('Your friend lost connection. They can rejoin with the same link.'); broadcast(); } });
   });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { peer.destroy(); return createGame(); }
-    if (!S || S.phase==='lobby' && !guestOnline()) homeError('Connection problem: ' + e.type + '. Try again.');
-    else banner('Connection problem: ' + e.type);
+    if (!V) { homeError('Couldn’t create the game (' + e.type + '). Try again.'); $('#create').disabled = false; $('#create').textContent = 'Create a game'; }
+    else banner('Connection problem (' + e.type + ').');
   });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
 }
 
 function joinGame(c){
-  if (typeof Peer === 'undefined') return homeError('Could not load the connection library. Check your internet and reload.');
+  if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
   c = (c||'').trim().toUpperCase();
-  if (!/^[A-Z0-9]{5}$/.test(c)) return homeError('Enter the 5-letter room code.');
+  if (!/^[A-Z0-9]{5}$/.test(c)) return homeError('Enter the 5-letter code from your friend.');
   role = 'guest'; code = c;
-  homeError('Connecting...');
+  homeError('Joining…');
   peer = new Peer(peerOpts);
   peer.on('open', () => {
     conn = peer.connect(PREFIX + code, {reliable:true});
     conn.on('open', () => { homeError(''); banner(''); history.replaceState(null, '', linkFor(code)); });
     conn.on('data', m => {
       if (m && m.t==='state') show(m.v);
-      else if (m && m.t==='full') homeError('This room already has two players.');
+      else if (m && m.t==='full') homeError('This game already has two players.');
     });
     conn.on('close', () => banner('Lost connection to the game. Reload the page to rejoin.'));
   });
   peer.on('error', e => {
-    if (e.type === 'peer-unavailable') homeError('No game found with that code. Check the code, or ask your friend to create a new game.');
-    else homeError('Connection problem: ' + e.type + '. Try again.');
+    if (e.type === 'peer-unavailable') homeError('No game with that code. Check the code, or ask your friend to create a new game.');
+    else homeError('Couldn’t join (' + e.type + '). Try again.');
   });
 }
 function send(m){
@@ -480,49 +558,62 @@ function linkFor(c){
 let V = null, sel = null, localDeadline = 0, lastToast = 0, firstView = true;
 
 function rulesHTML(s){
+  s = s || DEFAULTS;
   return [
-    'Each player gets one secret plan. Every new plan needs about 3 moves to finish from the board at that moment.',
-    'On your turn, either slide any stone (any color) up, down, left or right, any number of empty squares, <b>or</b> drop your plan and draw a new one. Dropping uses your turn.',
-    'You can’t move the stone your opponent just moved straight back to where it came from.',
-    'The moment a plan is true on the board, its owner scores 1 point (even if the other player made the move), everyone sees the finished plan, and its owner draws a new one.',
-    s.secs ? `You have ${s.secs} seconds per turn. If time runs out, your turn is skipped.` : 'There is no time limit per turn.',
-    `First to ${s.goal} point${s.goal>1?'s':''} wins. If both reach it on the same move, the player who moved wins. Players take turns starting each new game.`
+    'You each get one secret plan, like “all three red stones in a line”. Every new plan needs about 3 moves to finish.',
+    'On your turn, slide any stone, of any color, as far as you like up, down, left or right. Or drop your plan and draw a new one, which uses your turn.',
+    'You can’t slide the stone your friend just moved straight back to where it was.',
+    'When a plan comes true, its owner scores a point, even if the other player made the move. The finished plan is shown to both of you, and its owner draws a new one.',
+    s.secs ? `You have ${s.secs} seconds per turn. If time runs out, your turn is skipped.` : 'There’s no time limit per turn.',
+    `First to ${s.goal} point${s.goal>1?'s':''} wins. If you both get there on the same move, whoever moved wins. You take turns going first.`
   ].map(t => `<li>${t}</li>`).join('');
 }
 function logText(e, me){
-  const who = pname(e.p, me);
-  if (e.k==='start') return `New game. ${who} ${e.p===me ? 'go' : 'goes'} first.`;
-  if (e.k==='done') return `${who} completed ${planName(e.plan)} (+1)` + (e.by!==e.p ? `, thanks to ${e.by===me ? 'your' : 'your friend’s'} move` : '');
-  if (e.k==='drop') return `${who} dropped a plan and drew a new one`;
-  if (e.k==='time') return `${who} ran out of time`;
-  if (e.k==='win') return e.p===me ? 'You win the game!' : 'Your friend wins the game.';
+  const you = e.p===me;
+  if (e.k==='start') return you ? 'New game. You go first.' : 'New game. Your friend goes first.';
+  if (e.k==='done') return (you ? 'You finished ' : 'Your friend finished ') + planName(e.plan) + (e.by!==e.p ? (e.by===me ? ', thanks to your move' : ', thanks to their move') : '');
+  if (e.k==='drop') return you ? 'You drew a new plan' : 'Your friend drew a new plan';
+  if (e.k==='time') return you ? 'You ran out of time' : 'Your friend ran out of time';
+  if (e.k==='win') return you ? 'You won the game' : 'Your friend won the game';
   return '';
 }
-function showToast(t){
-  const el = $('#toast'); el.textContent = t; el.classList.add('show');
-  clearTimeout(showToast.h); showToast.h = setTimeout(() => el.classList.remove('show'), 2600);
+function showToast(text, col){
+  $('#toastText').textContent = text;
+  $('#toastDot').className = 'stone s' + (col || 0);
+  const el = $('#toast'); el.classList.add('show');
+  clearTimeout(showToast.h); showToast.h = setTimeout(() => el.classList.remove('show'), 2800);
 }
+document.querySelectorAll('.rules').forEach(o => o.innerHTML = rulesHTML());
 
 // picker (built once)
-$('#picker').innerHTML = FAM.map(f => `<label class="pitem"><input type="checkbox" data-f="${f.id}">${miniHTML(f)}<div><b>${f.name}</b>${f.colored ? ' <span class="small">(any color)</span>' : ''}<br><span class="small">${esc(f.text(COLORS[1],1))}</span></div></label>`).join('');
+const planRow = (f, extra) => `${miniHTML(f)}<div class="txt"><b>${f.name}${f.colored ? ' <span>(any color)</span>' : ''}</b><span>${esc(f.text(COLORS[1],1))}</span></div>${extra||''}`;
+$('#picker').innerHTML = FAM.map(f => `<label class="prow">${planRow(f, `<input class="switch" type="checkbox" data-f="${f.id}" aria-label="${f.name}">`)}</label>`).join('');
+const GOALS = [1,2,3,4,5,6,7,8,9,10], SECS = [0,5,10,15,20,30,45,60,90];
 function readSettings(){
-  return {goal:+$('#goal').value, secs:+$('#secs').value, fams:[...document.querySelectorAll('#picker input:checked')].map(i => i.dataset.f)};
+  return {goal:+$('#goal').dataset.v, secs:+$('#secs').dataset.v, fams:[...document.querySelectorAll('#picker input:checked')].map(i => i.dataset.f)};
 }
 const pushSettings = () => send({t:'settings', settings:readSettings()});
 $('#picker').addEventListener('change', pushSettings);
-$('#goal').addEventListener('change', pushSettings);
-$('#secs').addEventListener('change', pushSettings);
+document.querySelectorAll('.stepper').forEach(st => st.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const key = st.dataset.key, list = key==='goal' ? GOALS : SECS, out = $('#'+key);
+  const cur = +out.dataset.v;
+  let i = list.indexOf(cur); if (i < 0) i = list.findIndex(v => v >= cur);
+  i = Math.max(0, Math.min(list.length-1, i + (+b.dataset.d)));
+  setOut(key, list[i]); pushSettings();
+}));
+function setOut(key, v){ const o = $('#'+key); o.dataset.v = v; o.textContent = key==='secs' ? (v ? v + ' s' : 'Off') : v; }
 $('#all').addEventListener('click', () => { document.querySelectorAll('#picker input').forEach(i => i.checked = true); pushSettings(); });
 $('#none').addEventListener('click', () => { document.querySelectorAll('#picker input').forEach(i => i.checked = false); pushSettings(); });
 
 function show(v){
   V = v;
-  if (V.left) localDeadline = Date.now() + V.left; else localDeadline = 0;
+  localDeadline = V.left ? Date.now() + V.left : 0;
   if (V.toast && V.toast.id !== lastToast){
     lastToast = V.toast.id;
     if (!firstView){
       const t = V.toast.text;
-      showToast(t.p===V.me ? `You completed ${planName(t.plan)}! +1` : `Your friend completed ${planName(t.plan)}`);
+      showToast(t.p===V.me ? `You finished ${planName(t.plan)}. +1` : `Your friend finished ${planName(t.plan)}`, t.plan.col);
     }
   }
   firstView = false;
@@ -535,37 +626,40 @@ function render(){
   $('#home').hidden = true;
   $('#lobby').hidden = V.phase !== 'lobby';
   $('#game').hidden = V.phase === 'lobby';
+  $('#overCard').hidden = V.phase !== 'over';
   document.querySelectorAll('.rules').forEach(o => o.innerHTML = rulesHTML(V.settings));
   if (V.phase === 'lobby') renderLobby(); else renderGame();
 }
 
 function renderLobby(){
   const s = V.settings, me = V.me;
-  $('#roomCode').textContent = code;
+  $('#roomCode').innerHTML = code.split('').map(ch => `<span>${esc(ch)}</span>`).join('');
   $('#roomLink').textContent = linkFor(code);
-  if (document.activeElement !== $('#goal')) $('#goal').value = s.goal;
-  if (document.activeElement !== $('#secs')) $('#secs').value = s.secs;
-  document.querySelectorAll('#picker input').forEach(i => { i.checked = s.fams.includes(i.dataset.f); i.closest('.pitem').classList.toggle('off', !i.checked); });
+  setOut('goal', s.goal); setOut('secs', s.secs);
+  document.querySelectorAll('#picker input').forEach(i => { i.checked = s.fams.includes(i.dataset.f); i.closest('.prow').classList.toggle('off', !i.checked); });
   const row = i => {
     const online = V.online[i];
-    const tag = !online ? '<span class="tag">Not joined yet</span>' : V.ready[i] ? '<span class="tag ok">Ready</span>' : '<span class="tag">Not ready</span>';
-    return `<div class="pl"><span><b>${i===me ? 'You' : 'Your friend'}</b></span>${tag}</div>`;
+    const state = !online ? '<em>Not here yet</em>' : V.ready[i] ? '<em class="ok">Ready</em>' : '<em>Not ready</em>';
+    const dot = online ? `<span class="stone s${i===0 ? 2 : 3}"></span>` : '<span class="well"></span>';
+    return `<div class="pl">${dot}<b>${i===me ? 'You' : 'Your friend'}</b>${state}</div>`;
   };
   $('#players').innerHTML = row(me) + row(1-me);
   const poolOk = makePool(s.fams).length >= 3;
-  $('#lobbyErr').textContent = !poolOk ? 'Check at least 3 plans (or one "any color" plan).' : !V.online[1] ? 'Waiting for your friend to join...' : '';
+  $('#lobbyErr').textContent = !poolOk ? 'Turn on at least 3 plans, or one "any color" plan.' : !V.online[1] ? 'Send the invite link to your friend.' : '';
+  $('#lobbyErr').style.color = !poolOk ? '' : 'var(--muted)';
   const r = $('#ready');
-  r.textContent = V.ready[me] ? 'Not ready' : 'I’m ready';
-  r.className = 'btn ' + (V.ready[me] ? '' : 'go');
+  r.textContent = V.ready[me] ? 'Not ready yet' : 'I’m ready';
+  r.className = 'btn wide ' + (V.ready[me] ? '' : 'solid');
   r.disabled = !poolOk && !V.ready[me];
 }
 
 function renderGame(){
   const me = V.me, myTurn = V.phase==='game' && V.turn===me;
   const st = $('#status');
-  st.textContent = V.phase==='over' ? (V.winner===me ? 'You win!' : 'Your friend wins') : myTurn ? 'Your turn' : 'Friend’s turn';
-  st.className = 'status' + (myTurn || (V.phase==='over' && V.winner===me) ? ' mine' : '');
-  $('#score').innerHTML = `<span>You ${V.scores[me]}</span><span class="small">–</span><span>${V.scores[1-me]} Friend</span>`;
+  st.textContent = V.phase==='over' ? 'Game over' : myTurn ? 'Your turn' : 'Their turn';
+  st.className = 'turn' + (myTurn ? ' mine' : '');
+  $('#myScore').textContent = V.scores[me];
+  $('#theirScore').textContent = V.scores[1-me];
 
   const tg = sel ? targetsFor(V.B, sel[0], sel[1], V.lastMove, V.turn) : [];
   const isT = (r,c) => tg.some(([y,x]) => y===r && x===c);
@@ -576,35 +670,35 @@ function renderGame(){
     const v = V.B[r][c];
     let cls = 'cell' + ((r+c)%2 ? ' alt' : '');
     if (lm && lm.to[0]===r && lm.to[1]===c) cls += ' l';
-    if (lm && lm.from[0]===r && lm.from[1]===c) cls += ' from';
+    else if (lm && lm.from[0]===r && lm.from[1]===c) cls += ' from';
     if (isT(r,c)) cls += ' t'; else if (blockedBack(r,c)) cls += ' no';
-    const stone = v ? `<div class="st c${v}${sel && sel[0]===r && sel[1]===c ? ' sel' : ''}"></div>` : '';
+    const stone = v ? `<span class="stone s${v}${sel && sel[0]===r && sel[1]===c ? ' sel' : ''}"></span>` : '';
     const label = (v ? cap(COLORS[v])+' stone' : (isT(r,c) ? 'Move here' : 'Empty')) + `, row ${r+1}, column ${c+1}`;
     h += `<button class="${cls}" data-r="${r}" data-c="${c}" aria-label="${label}">${stone}</button>`;
   }
   $('#board').innerHTML = h;
 
-  const card = (i, title) => {
-    const p = V.plans[i];
-    const face = p
-      ? `<div class="face"><div style="display:grid;gap:6px;justify-items:center">${miniHTML(famById[p.f], p.col)}<div><b>${esc(planName(p))}</b><br><span class="small">${esc(planText(p))}</span></div></div></div>`
-      : '<div class="face hidden">Hidden</div>';
-    return `<div class="pcard"><h3>${title}</h3>${face}</div>`;
-  };
-  $('#plans').innerHTML = card(me, 'Your plan') + card(1-me, 'Friend’s plan');
+  const mine = V.plans[me], theirs = V.plans[1-me];
+  let ph = '';
+  if (mine) ph += `<div class="mine-plan">${miniHTML(famById[mine.f], mine.col, true)}<div class="txt"><small>Your plan</small><b>${esc(planName(mine))}</b><span>${esc(planText(mine))}</span></div></div>`;
+  ph += theirs
+    ? `<div class="their">${miniHTML(famById[theirs.f], theirs.col)}<span>Your friend’s plan was <b>${esc(planName(theirs))}</b></span></div>`
+    : `<div class="their"><span class="back" aria-hidden="true"></span><span>Your friend’s plan is <b>hidden</b>. Watch their moves.</span></div>`;
+  $('#plans').innerHTML = ph;
   $('#drop').disabled = !myTurn;
   $('#drop').parentElement.hidden = V.phase !== 'game';
   $('#log').innerHTML = V.log.map(e => `<li>${esc(logText(e, me))}</li>`).join('');
-  $('#deck').innerHTML = FAM.filter(f => V.settings.fams.includes(f.id)).map(f =>
-    `<div class="pitem">${miniHTML(f)}<div><b>${f.name}</b>${f.colored ? ' <span class="small">(any color)</span>' : ''}<br><span class="small">${esc(f.text(COLORS[1],1))}</span></div></div>`).join('');
-  $('#overCard').hidden = V.phase !== 'over';
-  if (V.phase==='over') $('#overText').textContent = V.winner===me ? 'You win the game!' : 'Your friend wins the game.';
+  $('#deck').innerHTML = FAM.filter(f => V.settings.fams.includes(f.id)).map(f => `<div class="prow">${planRow(f)}</div>`).join('');
+  if (V.phase==='over'){
+    $('#overText').textContent = V.winner===me ? 'You win' : 'Your friend wins';
+    $('#overScore').textContent = `${V.scores[me]} to ${V.scores[1-me]}`;
+  }
   tick();
 }
 
 function tick(){
   const on = V && V.phase==='game' && V.settings.secs && localDeadline;
-  $('#timer').hidden = !on;
+  $('#timer').classList.toggle('off', !on);
   if (!on) return;
   const left = Math.max(0, localDeadline - Date.now());
   $('#tbar').style.width = `${left / (V.settings.secs*1000) * 100}%`;
@@ -628,8 +722,8 @@ $('#create').addEventListener('click', createGame);
 $('#join').addEventListener('click', () => joinGame($('#codeIn').value));
 $('#codeIn').addEventListener('keydown', e => { if (e.key==='Enter') joinGame($('#codeIn').value); });
 $('#copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(linkFor(code)); $('#copied').textContent = 'Copied!'; }
-  catch(e){ $('#copied').textContent = 'Copy the link above by hand.'; }
+  try { await navigator.clipboard.writeText(linkFor(code)); $('#copied').textContent = 'Link copied'; }
+  catch(e){ $('#copied').textContent = 'Copy the link below by hand'; }
 });
 
 // opened from a shared link: join straight away
