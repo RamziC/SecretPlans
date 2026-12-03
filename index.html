@@ -406,19 +406,7 @@ const FAM = [
   { id:'diagonal', colored:true, name:'Diagonal', text:x => `${allOrThree()} ${x} stones in a touching diagonal line`,
     ok:(G,col) => pos(G,col).some(([r,c]) =>
       (inb(r+2,c+2) && G[r+1][c+1]===col && G[r+2][c+2]===col) || (inb(r+2,c-2) && G[r+1][c-1]===col && G[r+2][c-2]===col)),
-    mini:[[1,1,'X'],[2,2,'X'],[3,3,'X']] },
-  { id:'column', colored:true, name:'Column', text:x => `${allOrThree()} ${x} stones in one column, gaps allowed`,
-    ok:(G,col) => { const n = {}; for (const [,c] of pos(G,col)) n[c] = (n[c]||0) + 1; return Object.values(n).some(k => k>=3); },
-    mini:[[0,2,'X'],[2,2,'X'],[4,2,'X']] },
-  { id:'corners', colored:true, name:'Corners', text:x => `${cap(x)} stones in at least two corners`,
-    ok:(G,col) => pos(G,col).filter(([r,c]) => isCorner(r,c)).length >= 2,
-    mini:[[0,0,'X'],[4,4,'X']] },
-  { id:'loner', colored:true, name:'Loner', text:x => `No ${x} stone touches any other stone`,
-    ok:(G,col) => pos(G,col).every(([r,c]) => !touch(G,r,c, v => v)),
-    mini:[[1,1,'X'],[3,3,'X'],[0,4,'X']] },
-  { id:'couples', colored:true, name:'Couples', text:(x,col) => `Every ${x} stone touches a ${COLORS[partner(col)]} stone`,
-    ok:(G,col) => pos(G,col).every(([r,c]) => touch(G,r,c, v => v===partner(col))),
-    mini:[[1,1,'X'],[1,2,'Y'],[3,3,'X'],[4,3,'Y'],[0,4,'X'],[1,4,'Y']] }
+    mini:[[1,1,'X'],[2,2,'X'],[3,3,'X']] }
 ];
 const famById = Object.fromEntries(FAM.map(f => [f.id, f]));
 const planOk = (G,p) => !!famById[p.f].ok(G, p.col);
