@@ -20,7 +20,7 @@
   --ink:#1e2b30; --muted:#64757a; --soft:#8a989b;
   --frame:#cdd5d2; --tileA:#f4f6f5; --tileB:#e8ecea;
   --red:#d9483b; --blue:#2f6fd0; --yellow:#eab52c; --green:#2e9a62;
-  --bar:72px;
+  --bar:78px;
 }
 @media (prefers-color-scheme:dark){
   :root{color-scheme:dark;
@@ -38,16 +38,19 @@ h2{font-size:20px;line-height:1.2;font-weight:700;margin:0}
 p{margin:0}
 .small{font-size:14px;color:var(--muted)}
 .err{font-size:14px;color:var(--red);font-weight:600;min-height:1.4em}
-.app{max-width:460px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px calc(var(--bar) + 24px + env(safe-area-inset-bottom))}
+.app{max-width:460px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px calc(var(--bar) + 28px + env(safe-area-inset-bottom))}
 :focus-visible{outline:2.5px solid var(--blue);outline-offset:3px}
 
 /* buttons */
-.btn{appearance:none;font:600 16px/1 Figtree,sans-serif;min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+:root{--r:14px;--h:52px;--h-sm:44px;--h-ctl:40px}
+.btn{appearance:none;font:600 16px/1.1 Figtree,sans-serif;height:var(--h);padding:0 20px;border-radius:var(--r);border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;text-align:center}
 .btn.solid{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.btn.sm{height:var(--h-sm);padding:0 16px;font-size:15px}
 .btn.wide{width:100%}
-.btn.link{border:0;background:none;min-height:40px;padding:0;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn.link{border:0;background:none;height:var(--h-sm);padding:0 4px;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .btn:disabled{opacity:.35;cursor:default}
-.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:active:not(:disabled),.act:active:not(:disabled){transform:translateY(1px)}
+.pair{display:flex;gap:10px}.pair>*{flex:1 1 0}
 
 /* stones */
 .stone{border-radius:50%;flex:none;box-shadow:0 2px 3px rgba(0,0,0,.22),inset 0 -2px 3px rgba(0,0,0,.18)}
@@ -70,8 +73,8 @@ p{margin:0}
 .mark .stone{width:16px;height:16px}
 .lede{font-size:18px;color:var(--muted);margin:12px 0 32px;max-width:30ch}
 .stack{display:grid;gap:12px}
-.joinrow{display:flex;gap:10px}
-.codein{flex:1;font:700 22px/1 Gabarito,sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;min-height:50px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);padding:0 14px}
+.joinrow{display:flex;gap:10px}.joinrow .btn{flex:0 0 104px}
+.codein{flex:1;font:700 22px/1 Gabarito,sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;height:var(--h);border-radius:var(--r);border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);padding:0 14px}
 .codein::placeholder{color:var(--soft)}
 .divide{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:22px 0 10px}
 .divide::before,.divide::after{content:"";flex:1;height:1px;background:var(--hair)}
@@ -80,7 +83,7 @@ p{margin:0}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
 .topbar h1{font-size:26px}
 .code{display:flex;gap:8px;margin:6px 0 12px}
-.code span{flex:1;max-width:58px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:var(--paper);border:1.5px solid var(--hair);font:800 24px/1 Gabarito,sans-serif}
+.code span{flex:1 1 0;height:60px;display:grid;place-items:center;border-radius:12px;background:var(--paper);border:1.5px solid var(--hair);font:800 24px/1 Gabarito,sans-serif}
 .share{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .section{padding:18px 0;border-top:1px solid var(--hair)}
 .section:first-of-type{border-top:0;padding-top:0}
@@ -95,15 +98,17 @@ p{margin:0}
 .setsum span{font-size:14px;color:var(--muted)}
 
 /* settings rows (inside the settings panel) */
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-bottom:1px solid var(--hair)}
-.set .label{display:grid;line-height:1.3}
+.set{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;min-height:60px;padding:8px 0;border-bottom:1px solid var(--hair);flex-wrap:wrap}
+.set .label{display:grid;line-height:1.3;flex:1 1 150px}
+.set>:last-child{margin-left:auto}
 .set .label small{font-size:13px;color:var(--muted)}
-.seg{display:inline-flex;background:var(--ground);border:1.5px solid var(--hair);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 15px/1 Figtree,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer}
+.seg{display:inline-flex;background:var(--ground);border:1.5px solid var(--hair);border-radius:12px;padding:3px;gap:2px;flex:none}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 15px/1 Figtree,sans-serif;height:calc(var(--h-ctl) - 6px);min-width:44px;padding:0 12px;border-radius:9px;cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--ground)}
 .stepper{display:flex;align-items:center;gap:6px}
-.stepper button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--hair);background:var(--ground);color:var(--ink);font:600 20px/1 Figtree,sans-serif;cursor:pointer}
-.stepper output{min-width:3.6em;text-align:center;font:700 18px/1 Gabarito,sans-serif}
+.stepper{flex:none}
+.stepper button{width:var(--h-ctl);height:var(--h-ctl);border-radius:12px;border:1.5px solid var(--hair);background:var(--ground);color:var(--ink);font:600 20px/1 Figtree,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0}
+.stepper output{width:5.2em;text-align:center;font:700 17px/1 Gabarito,sans-serif}
 .switch{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--well);position:relative;cursor:pointer;margin:0;transition:background .15s}
 .switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
 .switch:checked{background:var(--ink)}
@@ -123,7 +128,7 @@ label.prow.off .mini,label.prow.off .txt{opacity:.38}
 .side.r{justify-content:flex-end}
 .side .num{font-size:30px;font-weight:800;line-height:1}
 .side small{font-size:14px;color:var(--muted)}
-.turn{font:600 15px/1 Figtree,sans-serif;padding:10px 16px;border-radius:999px;border:1.5px solid var(--hair);color:var(--muted);white-space:nowrap}
+.turn{font:600 15px/1 Figtree,sans-serif;padding:0 16px;height:40px;display:grid;place-items:center;border-radius:12px;border:1.5px solid var(--hair);color:var(--muted);white-space:nowrap}
 .turn.mine{background:var(--ink);border-color:var(--ink);color:var(--ground)}
 .timer{height:3px;border-radius:3px;background:var(--hair);margin:12px 0 0;overflow:hidden}
 .timer i{display:block;height:100%;width:100%;background:var(--ink)}
@@ -150,7 +155,7 @@ label.prow.off .mini,label.prow.off .txt{opacity:.38}
 .pl-row .txt b{font:700 17px/1.2 Gabarito,sans-serif;display:block}
 .pl-row .txt span{font-size:13px;color:var(--muted);display:block}
 .pl-row.many .txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pts{font:700 13px/1 Figtree,sans-serif;border:1.5px solid var(--hair);border-radius:999px;padding:5px 8px;white-space:nowrap}
+.pts{font:700 13px/1 Figtree,sans-serif;border:1.5px solid var(--hair);border-radius:8px;padding:6px 8px;white-space:nowrap;flex:none}
 .their{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);padding:2px 2px 0}
 .backs{display:flex;gap:4px;flex:none}
 .back{width:16px;height:16px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--tileB) 0 3px,var(--well) 3px 6px)}
@@ -158,14 +163,13 @@ label.prow.off .mini,label.prow.off .txt{opacity:.38}
 
 /* bottom action bar */
 .actions{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;background:var(--ground);border-top:1px solid var(--hair);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
-.actions>div{width:100%;max-width:440px;display:flex;gap:8px}
-.act{flex:1;appearance:none;border:0;background:transparent;color:var(--ink);border-radius:14px;min-height:56px;display:grid;place-items:center;align-content:center;gap:2px;cursor:pointer;font:600 15px/1.1 Figtree,sans-serif;position:relative}
-.act small{font-size:12px;font-weight:500;color:var(--muted)}
-@media (hover:hover){.act:not(:disabled):hover{background:var(--paper)}}
-.act:disabled{opacity:.35;cursor:default}
-.act.main{background:var(--ink);color:var(--ground);flex:2.2}
+.actions>div{width:100%;max-width:424px;display:flex;gap:8px}
+.act{flex:1 1 0;appearance:none;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);border-radius:var(--r);height:60px;display:grid;place-items:center;align-content:center;gap:3px;cursor:pointer;font:600 15px/1.1 Figtree,sans-serif;position:relative;padding:0 4px}
+.act small{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.act:disabled{opacity:.4;cursor:default}
+.act.main{background:var(--ink);border-color:var(--ink);color:var(--ground)}
 .act.main small{color:inherit;opacity:.7}
-.badge{position:absolute;top:3px;left:calc(50% + 22px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/18px Figtree,sans-serif}
+.badge{position:absolute;top:6px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/18px Figtree,sans-serif}
 
 /* sliding panels */
 .sheet{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center}
@@ -173,10 +177,10 @@ label.prow.off .mini,label.prow.off .txt{opacity:.38}
 .panel{position:relative;width:100%;max-width:460px;max-height:86svh;background:var(--paper);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .22s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translateY(40px)}to{transform:none}}
 .ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 10px}
-.x{appearance:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ground);color:var(--ink);font:500 24px/1 Figtree,sans-serif;cursor:pointer}
+.x{appearance:none;width:var(--h-ctl);height:var(--h-ctl);border-radius:12px;border:0;background:var(--ground);color:var(--ink);font:500 24px/1 Figtree,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
 .pb{overflow-y:auto;padding:0 20px 18px;overscroll-behavior:contain}
 .pf{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--hair)}
-.pf .btn{flex:1}
+.pf .btn,.pf .chatrow{flex:1 1 0}
 ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
 .log{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--muted)}
 .log li:first-child{color:var(--ink);font-weight:600}
@@ -187,7 +191,7 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
 .msgs li.me{align-self:flex-end;background:var(--ink);color:var(--ground);border-radius:16px 16px 4px 16px}
 .msgs li.empty{background:none;color:var(--muted);padding:0;font-size:14px}
 .chatrow{display:flex;gap:8px;flex:1}
-.chatrow input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--hair);background:var(--ground);color:var(--ink)}
+.chatrow input{flex:1;font:16px Figtree,sans-serif;height:var(--h);padding:0 16px;border-radius:var(--r);border:1.5px solid var(--hair);background:var(--ground);color:var(--ink)}
 .bubble{position:absolute;top:calc(100% + 6px);left:0;z-index:3;max-width:min(220px,70vw);background:var(--paper);color:var(--ink);font:500 14px/1.3 Figtree,sans-serif;
   padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 8px 20px rgba(0,0,0,.16);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .2s}
@@ -197,9 +201,10 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
 /* guess and drop lists */
 .gsrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
 .gsrow b{flex:1;font-weight:600}
-.chips{display:flex;gap:8px;flex:none}
-.chip{width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer}
-.chip.word{width:auto;padding:0 14px;border-radius:999px;background:var(--ground);border:1.5px solid var(--hair);color:var(--ink);font:600 14px Figtree,sans-serif}
+.chips{display:flex;flex:none}
+.chips{gap:6px}
+.chip{width:36px;height:36px;border-radius:50%;border:0;padding:0;cursor:pointer}
+.chip.word{width:calc(4*36px + 3*6px);border-radius:10px;background:var(--ground);border:1.5px solid var(--hair);color:var(--ink);font:600 14px Figtree,sans-serif}
 .chip.sel{outline:3px solid var(--ink);outline-offset:3px}
 .chip:disabled{opacity:.2;cursor:default}
 .droprow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}
@@ -251,8 +256,9 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
     <div class="section" id="inviteBlock">
       <p class="small">Send this code or link to your friend</p>
       <div class="code" id="roomCode" aria-label="Room code"></div>
-      <div class="share"><button class="btn" id="copy">Copy invite link</button><span class="small" id="copied"></span></div>
-      <p class="small" id="roomLink" style="margin-top:8px;overflow-wrap:anywhere;font-size:13px"></p>
+      <button class="btn wide" id="copy">Copy invite link</button>
+      <p class="small" id="copied" style="margin-top:6px;min-height:1.4em"></p>
+      <p class="small" id="roomLink" hidden></p>
     </div>
     <div class="section">
       <div id="players"></div>
@@ -260,7 +266,7 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
     <div class="section" id="aiInline"></div>
     <div class="section setsum">
       <div><b>Game settings</b><span id="setSummary"></span></div>
-      <button class="btn" data-open="settingsSheet">Change</button>
+      <button class="btn sm" data-open="settingsSheet">Change</button>
     </div>
     <p class="err" id="lobbyErr"></p>
   </section>
@@ -282,14 +288,14 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
 
 <!-- bottom bars -->
 <div class="actions" id="lobbyBar" hidden><div>
-  <button class="act" data-open="chatSheet" id="chatBtnL">Chat<small>&nbsp;</small><span class="badge" id="badgeL" hidden></span></button>
+  <button class="act" data-open="chatSheet" id="chatBtnL">Chat<small>Messages</small><span class="badge" id="badgeL" hidden></span></button>
   <button class="act main" id="ready">I'm ready<small>&nbsp;</small></button>
 </div></div>
 <div class="actions" id="gameBar" hidden><div>
   <button class="act" id="guessBtn">Guess<small id="guessesLeft"></small></button>
   <button class="act" id="dropBtn">Drop<small id="dropsLeft"></small></button>
-  <button class="act" data-open="chatSheet" id="chatBtnG">Chat<small>&nbsp;</small><span class="badge" id="badgeG" hidden></span></button>
-  <button class="act" data-open="moreSheet">More<small>History, rules</small></button>
+  <button class="act" data-open="chatSheet" id="chatBtnG">Chat<small>Messages</small><span class="badge" id="badgeG" hidden></span></button>
+  <button class="act" data-open="moreSheet">More<small>History</small></button>
 </div></div>
 
 <div class="actions" id="overBar" hidden><div>
@@ -309,7 +315,7 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
     <div id="settings"></div>
     <p class="subhead">Plans in the deck</p>
     <p class="small">"Any color" plans come in four versions, one per stone color.</p>
-    <div style="display:flex;gap:16px"><button class="btn link" id="all">Turn all on</button><button class="btn link" id="none">Turn all off</button></div>
+    <div class="pair" style="margin:10px 0 4px"><button class="btn sm" id="all">Turn all on</button><button class="btn sm" id="none">Turn all off</button></div>
     <div id="picker"></div>
   </div>
   <div class="pf"><button class="btn" id="reset">Defaults</button><button class="btn solid" data-close>Done</button></div>
@@ -346,7 +352,7 @@ ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
     <p class="small">A right guess scores 1 point and they draw a new plan. A wrong guess ends your turn, and they'll see what you guessed.</p>
     <div id="guessList"></div>
   </div>
-  <div class="pf"><button class="btn solid" id="guessGo" disabled>Pick a plan</button></div>
+  <div class="pf"><button class="btn" data-close>Cancel</button><button class="btn solid" id="guessGo" disabled>Pick a plan</button></div>
 </div></div>
 
 <div class="sheet" id="overCard" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-label="Game over">
@@ -1357,7 +1363,7 @@ $('#board').addEventListener('click', e => {
 $('#dropBtn').addEventListener('click', () => {
   if (!V || V.phase!=='game' || V.turn!==V.me) return;
   const mine = V.plans[V.me] || [];
-  $('#dropList').innerHTML = mine.map((p,i) => `<div class="droprow">${miniHTML(famById[p.f], p.col)}<div class="txt"><b>${esc(planName(p))}</b><span>${ptsLabel(p.pts)}</span></div><button class="btn" data-drop="${i}">Drop</button></div>`).join('');
+  $('#dropList').innerHTML = mine.map((p,i) => `<div class="droprow">${miniHTML(famById[p.f], p.col)}<div class="txt"><b>${esc(planName(p))}</b><span>${ptsLabel(p.pts)}</span></div><button class="btn sm" data-drop="${i}">Drop</button></div>`).join('');
   openSheet('dropSheet');
 });
 $('#dropList').addEventListener('click', e => { const b = e.target.closest('[data-drop]'); if (b){ send({t:'drop', i:+b.dataset.drop}); closeSheet('dropSheet'); } });
@@ -1376,6 +1382,7 @@ function renderGuess(){
   $('#guessList').innerHTML = FAM.filter(f => V.settings.fams.includes(f.id)).map(f =>
     `<div class="gsrow">${miniHTML(f)}<b>${f.name}</b><div class="chips">${f.colored ? [1,2,3,4].map(c => chip(f,c)).join('') : chip(f,0)}</div></div>`).join('');
   const go = $('#guessGo'); go.disabled = !gsel; go.textContent = gsel ? `Guess ${planName(gsel)}` : 'Pick a plan';
+  go.style.fontSize = gsel && planName(gsel).length > 14 ? '14px' : '';
 }
 $('#guessBtn').addEventListener('click', () => { if (V && V.phase==='game' && V.turn===V.me){ gsel = null; renderGuess(); openSheet('guessSheet'); } });
 $('#guessList').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || b.disabled) return; gsel = {f:b.dataset.f, col:+b.dataset.c}; renderGuess(); });
@@ -1403,7 +1410,7 @@ $('#join').addEventListener('click', () => joinGame($('#codeIn').value));
 $('#codeIn').addEventListener('keydown', e => { if (e.key==='Enter') joinGame($('#codeIn').value); });
 $('#copy').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(linkFor(code)); $('#copied').textContent = 'Link copied'; }
-  catch(e){ $('#copied').textContent = 'Copy the link below by hand'; }
+  catch(e){ $('#copied').textContent = linkFor(code); $('#copied').style.overflowWrap = 'anywhere'; }
 });
 
 // opened from a shared link: join straight away
