@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#e6eae8">
 <title>Secret Plans</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,50 +10,46 @@
 <link href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* Secret Plans
-   Idea: a deep teal board of square tiles; glossy coloured stones are the only bright colour on the page.
-   Everything else is quiet: mist ground, slate ink, space and hairlines instead of boxes.
-   Type: Gabarito (rounded, like the stones) for headings and numbers; Figtree for text. */
+   Idea: one calm screen per moment. The board is the centre of the game screen; everything else is a
+   thin strip around it, and secondary things (chat, history, rules, settings) slide up as panels.
+   Colour: mist ground, slate ink, a light stone board; the glossy stones are the only bright colour.
+   Type: Gabarito for headings and numbers, Figtree for text. */
 :root{
   color-scheme:light;
-  --ground:#e6eae8; --slab:#d3dad7; --well:#c3ccc8; --hair:#cfd6d3; --paper:#f2f4f3;
+  --ground:#e6eae8; --paper:#f4f6f5; --hair:#d2d9d6; --well:#c9d1ce;
   --ink:#1e2b30; --muted:#64757a; --soft:#8a989b;
+  --frame:#cdd5d2; --tileA:#f4f6f5; --tileB:#e8ecea;
   --red:#d9483b; --blue:#2f6fd0; --yellow:#eab52c; --green:#2e9a62;
-  --wellshade:rgba(30,43,48,.22); --welllight:rgba(255,255,255,.55);
-  --board:#1d3c3e; --tileA:#28514f; --tileB:#2d5856;
-  --r:14px;
+  --bar:72px;
 }
 @media (prefers-color-scheme:dark){
   :root{color-scheme:dark;
-    --ground:#151b1d; --slab:#222b2d; --well:#192022; --hair:#2a3336; --paper:#1c2426;
+    --ground:#151b1d; --paper:#1d2527; --hair:#2b3437; --well:#273033;
     --ink:#e4eae8; --muted:#9aa8aa; --soft:#748285;
-    --wellshade:rgba(0,0,0,.55); --welllight:rgba(255,255,255,.05)}
+    --frame:#2a3336; --tileA:#343f42; --tileB:#2e383b}
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.wrap{max-width:460px;margin:0 auto;padding:28px 20px 120px}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.num{font-family:Gabarito,Figtree,sans-serif}
-h1{font-size:44px;line-height:1;font-weight:800;margin:0;letter-spacing:-.01em}
-h2{font-size:20px;line-height:1.2;font-weight:700;margin:0 0 12px}
+h1{font-size:40px;line-height:1;font-weight:800;margin:0;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.2;font-weight:700;margin:0}
 p{margin:0}
-.muted{color:var(--muted)}
 .small{font-size:14px;color:var(--muted)}
 .err{font-size:14px;color:var(--red);font-weight:600;min-height:1.4em}
-section+section,.block+.block{margin-top:30px}
-.block{padding-top:26px;border-top:1px solid var(--hair)}
-.block.first{border-top:0;padding-top:0}
-
-/* buttons */
-.btn{appearance:none;font:600 16px/1 Figtree,sans-serif;min-height:52px;padding:0 22px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:10px}
-.btn.solid{background:var(--ink);color:var(--ground)}
-.btn.wide{width:100%}
-.btn.quiet{border-color:transparent;min-height:44px;padding:0 4px;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
-.btn:disabled{opacity:.35;cursor:default}
-.btn:active:not(:disabled){transform:translateY(1px)}
+.app{max-width:460px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px calc(var(--bar) + 24px + env(safe-area-inset-bottom))}
 :focus-visible{outline:2.5px solid var(--blue);outline-offset:3px}
 
-/* stones, used everywhere */
+/* buttons */
+.btn{appearance:none;font:600 16px/1 Figtree,sans-serif;min-height:50px;padding:0 20px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.solid{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.btn.wide{width:100%}
+.btn.link{border:0;background:none;min-height:40px;padding:0;color:var(--muted);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:active:not(:disabled){transform:translateY(1px)}
+
+/* stones */
 .stone{border-radius:50%;flex:none;box-shadow:0 2px 3px rgba(0,0,0,.22),inset 0 -2px 3px rgba(0,0,0,.18)}
 .s1{background:radial-gradient(circle at 34% 28%,#ffb3a6 0,var(--red) 45%,#a3291d 100%)}
 .s2{background:radial-gradient(circle at 34% 28%,#a9c8ff 0,var(--blue) 45%,#1c4a93 100%)}
@@ -61,274 +57,311 @@ section+section,.block+.block{margin-top:30px}
 .s4{background:radial-gradient(circle at 34% 28%,#a6e8c2 0,var(--green) 45%,#1a6a41 100%)}
 .s0{background:radial-gradient(circle at 34% 28%,#d9dfdd 0,#8f9c9f 50%,#5c6a6d 100%)}
 
+/* mini plan pictures */
+.mini{display:grid;grid-template-columns:repeat(5,7px);gap:2px;flex:none}
+.mini i{width:7px;height:7px;border-radius:2px}
+.mini i:not(.stone){background:var(--well)}
+.mini i.stone{border-radius:50%;box-shadow:0 1px 1px rgba(0,0,0,.2)}
+.mini i.e{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red)}
+
 /* home */
-.mark{display:flex;gap:6px;margin-bottom:18px}
+.home{padding-top:6vh}
+.mark{display:flex;gap:6px;margin-bottom:16px}
 .mark .stone{width:16px;height:16px}
-.lede{font-size:18px;color:var(--muted);margin-top:12px;max-width:30ch}
+.lede{font-size:18px;color:var(--muted);margin:12px 0 32px;max-width:30ch}
+.stack{display:grid;gap:12px}
 .joinrow{display:flex;gap:10px}
-.codein{flex:1;font:700 24px/1 Gabarito,sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;min-height:52px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);padding:0 14px}
-.codein::placeholder{color:var(--soft);letter-spacing:.3em}
+.codein{flex:1;font:700 22px/1 Gabarito,sans-serif;letter-spacing:.3em;text-transform:uppercase;text-align:center;min-height:50px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);padding:0 14px}
+.codein::placeholder{color:var(--soft)}
+.divide{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:14px;margin:22px 0 10px}
+.divide::before,.divide::after{content:"";flex:1;height:1px;background:var(--hair)}
 
 /* lobby */
-.code{display:flex;gap:8px;margin:4px 0 14px}
-.code span{flex:1;aspect-ratio:1;max-width:62px;display:grid;place-items:center;border-radius:10px;background:var(--tileA);color:#fff;font:800 26px/1 Gabarito,sans-serif}
-.code span:nth-child(even){background:var(--tileB)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.topbar h1{font-size:26px}
+.code{display:flex;gap:8px;margin:6px 0 12px}
+.code span{flex:1;max-width:58px;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:var(--paper);border:1.5px solid var(--hair);font:800 24px/1 Gabarito,sans-serif}
 .share{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.players{display:grid}
-.pl{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--hair)}
-.pl:last-child{border-bottom:0}
-.pl .stone{width:18px;height:18px}
-.pl .well{width:18px;height:18px;border-radius:50%;background:var(--well);box-shadow:inset 0 2px 3px var(--wellshade)}
+.section{padding:18px 0;border-top:1px solid var(--hair)}
+.section:first-of-type{border-top:0;padding-top:0}
+.pl{display:flex;align-items:center;gap:12px;min-height:46px}
+.pl .stone,.pl .well{width:16px;height:16px}
+.pl .well{border-radius:50%;background:var(--well)}
 .pl b{font-weight:600;flex:1}
 .pl em{font-style:normal;font-size:14px;color:var(--muted)}
 .pl em.ok{color:var(--green);font-weight:600}
-.set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--hair)}
-.set:last-of-type{border-bottom:0}
-.stepper{display:flex;align-items:center;gap:6px}
-.stepper button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink);font:600 22px/1 Figtree,sans-serif;cursor:pointer}
-.stepper output{min-width:3.2em;text-align:center;font:700 20px/1 Gabarito,sans-serif}
+.setsum{display:flex;align-items:center;gap:14px}
+.setsum div{flex:1;display:grid}
+.setsum span{font-size:14px;color:var(--muted)}
 
-/* plan rows (picker and deck) */
-.plist{display:grid}
-.prow{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}
+/* settings rows (inside the settings panel) */
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;border-bottom:1px solid var(--hair)}
+.set .label{display:grid;line-height:1.3}
+.set .label small{font-size:13px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--ground);border:1.5px solid var(--hair);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 15px/1 Figtree,sans-serif;min-height:36px;padding:0 12px;border-radius:999px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--ground)}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--hair);background:var(--ground);color:var(--ink);font:600 20px/1 Figtree,sans-serif;cursor:pointer}
+.stepper output{min-width:3.6em;text-align:center;font:700 18px/1 Gabarito,sans-serif}
+.switch{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--well);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.switch:checked{background:var(--ink)}
+.switch:checked::after{transform:translateX(18px)}
+.prow{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--hair)}
 .prow:last-child{border-bottom:0}
 .prow .txt{flex:1;line-height:1.35}
 .prow .txt b{font-weight:600;display:block}
 .prow .txt span{font-size:14px;color:var(--muted)}
 label.prow{cursor:pointer}
 label.prow.off .mini,label.prow.off .txt{opacity:.38}
-.switch{appearance:none;flex:none;width:46px;height:28px;border-radius:999px;background:var(--well);box-shadow:inset 0 2px 4px var(--wellshade);position:relative;cursor:pointer;margin:0;transition:background .15s}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--paper);box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
-.switch:checked{background:var(--ink)}
-.switch:checked::after{transform:translateX(18px)}
-.tiny{display:flex;gap:14px;margin-bottom:4px}
-
-/* mini plan pictures: a 5x5 of tiny wells */
-.mini{display:grid;grid-template-columns:repeat(5,8px);gap:3px;flex:none}
-.mini i{width:8px;height:8px;border-radius:2px}
-.mini i.stone{border-radius:50%}
-.mini i:not(.stone){background:var(--well)}
-.mini i.e{border-radius:2px}
-.mini i.stone{box-shadow:0 1px 1px rgba(0,0,0,.2)}
-.mini i.e{background:transparent;box-shadow:inset 0 0 0 1.5px var(--red)}
-.mini.big{grid-template-columns:repeat(5,12px);gap:4px}
-.mini.big i{width:12px;height:12px}
-
-details{border-top:1px solid var(--hair);padding-top:18px;margin-top:30px}
-details summary{cursor:pointer;font:700 18px/1.2 Gabarito,sans-serif;min-height:32px;list-style:none;display:flex;justify-content:space-between;align-items:center}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:"+";font-size:24px;color:var(--muted)}
-details[open] summary::after{content:"\2212"}
-ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
+.subhead{font:700 17px/1.2 Gabarito,sans-serif;margin:22px 0 4px}
 
 /* game */
-.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.side{display:flex;flex-direction:column;line-height:1.1}
-.side.r{align-items:flex-end;text-align:right}
-.side .num{font-size:38px;font-weight:800}
+.ghead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.side{position:relative;display:flex;align-items:baseline;gap:8px}
+.side.r{justify-content:flex-end}
+.side .num{font-size:30px;font-weight:800;line-height:1}
 .side small{font-size:14px;color:var(--muted)}
 .turn{font:600 15px/1 Figtree,sans-serif;padding:10px 16px;border-radius:999px;border:1.5px solid var(--hair);color:var(--muted);white-space:nowrap}
 .turn.mine{background:var(--ink);border-color:var(--ink);color:var(--ground)}
-.timer{height:3px;border-radius:3px;background:var(--hair);margin:16px 0 18px;overflow:hidden}
+.timer{height:3px;border-radius:3px;background:var(--hair);margin:12px 0 0;overflow:hidden}
 .timer i{display:block;height:100%;width:100%;background:var(--ink)}
 .timer.low i{background:var(--red)}
 .timer.off{visibility:hidden}
+.ticker{font-size:14px;color:var(--muted);text-align:center;min-height:21px;margin:8px 0 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.slab{background:var(--board);border-radius:20px;padding:10px;box-shadow:0 18px 36px -22px rgba(20,40,42,.6)}
+.slab{background:var(--frame);border-radius:22px;padding:9px;margin:0 auto;width:min(100%, max(260px, calc(100svh - var(--reserve, 360px))))}
 .board{display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));gap:5px}
-.board.n7{gap:4px}.board.n7 .cell,.board.n7 .cell::after{border-radius:7px}
+.board.n7{gap:4px}
 .cell{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:10px;background:var(--tileA);display:grid;place-items:center;cursor:pointer}
+.board.n7 .cell,.board.n7 .cell::after{border-radius:7px}
 .cell.alt{background:var(--tileB)}
-.cell .stone{width:74%;height:74%;transition:transform .14s ease,box-shadow .14s ease}
-.cell .stone.sel{transform:translateY(-4px);box-shadow:0 8px 12px rgba(0,0,0,.35),inset 0 -2px 3px rgba(0,0,0,.18);outline:2.5px solid #fff;outline-offset:3px}
-.cell.t::before{content:"";width:22%;height:22%;border-radius:50%;background:#fff;opacity:.6}
-.cell.l::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55);pointer-events:none}
-.cell.from::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18);pointer-events:none}
-.cell.no::before{content:"\00d7";font:700 26px/1 Figtree,sans-serif;color:#ff8a7a}
+.cell .stone{width:76%;height:76%;transition:transform .14s ease,box-shadow .14s ease}
+.cell .stone.sel{transform:translateY(-4px);box-shadow:0 8px 12px rgba(0,0,0,.3),inset 0 -2px 3px rgba(0,0,0,.18);outline:2.5px solid var(--ink);outline-offset:3px}
+.cell.t::before{content:"";width:24%;height:24%;border-radius:50%;background:var(--ink);opacity:.32}
+.cell.l::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2.5px var(--ink);opacity:.45;pointer-events:none}
+.cell.from::after{content:"";position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 0 2px var(--ink);opacity:.15;pointer-events:none}
+.cell.no::before{content:"\00d7";font:700 26px/1 Figtree,sans-serif;color:var(--red)}
 
-.mine-plan{display:flex;gap:16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair)}
-.myplans{margin-top:14px}
-.plans-head{display:flex;justify-content:space-between;align-items:baseline;margin-top:24px}
-.plans-head h2{margin:0}
-.mine-plan .txt{flex:1}
-.mine-plan .txt small{font-size:14px;color:var(--muted);display:block}
-.mine-plan .txt b{font:700 22px/1.15 Gabarito,sans-serif;display:block;margin:2px 0 4px}
-.mine-plan .txt span{font-size:15px;color:var(--muted)}
-.their{display:flex;align-items:center;gap:12px;padding-top:16px;font-size:15px;color:var(--muted)}
-.backs{display:flex;gap:6px;flex:none}
-.their .back{width:46px;height:46px;border-radius:12px;flex:none;background:repeating-linear-gradient(45deg,var(--tileA) 0 5px,var(--tileB) 5px 10px)}
+.plans{margin-top:14px;display:grid;gap:8px}
+.pl-row{display:flex;align-items:center;gap:12px;background:var(--paper);border-radius:14px;padding:9px 12px}
+.pl-row .txt{flex:1;line-height:1.25}
+.pl-row .txt b{font:700 17px/1.2 Gabarito,sans-serif;display:block}
+.pl-row .txt span{font-size:13px;color:var(--muted);display:block}
+.pl-row.many .txt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pts{font:700 13px/1 Figtree,sans-serif;border:1.5px solid var(--hair);border-radius:999px;padding:5px 8px;white-space:nowrap}
+.their{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted);padding:2px 2px 0}
+.backs{display:flex;gap:4px;flex:none}
+.back{width:16px;height:16px;border-radius:4px;background:repeating-linear-gradient(45deg,var(--tileB) 0 3px,var(--well) 3px 6px)}
 .their b{color:var(--ink);font-weight:600}
-.dropline{margin-top:8px}
 
-.log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px;color:var(--muted)}
+/* bottom action bar */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;background:var(--ground);border-top:1px solid var(--hair);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.actions>div{width:100%;max-width:440px;display:flex;gap:8px}
+.act{flex:1;appearance:none;border:0;background:transparent;color:var(--ink);border-radius:14px;min-height:56px;display:grid;place-items:center;align-content:center;gap:2px;cursor:pointer;font:600 15px/1.1 Figtree,sans-serif;position:relative}
+.act small{font-size:12px;font-weight:500;color:var(--muted)}
+@media (hover:hover){.act:not(:disabled):hover{background:var(--paper)}}
+.act:disabled{opacity:.35;cursor:default}
+.act.main{background:var(--ink);color:var(--ground);flex:2.2}
+.act.main small{color:inherit;opacity:.7}
+.badge{position:absolute;top:3px;left:calc(50% + 22px);min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font:700 11px/18px Figtree,sans-serif}
+
+/* sliding panels */
+.sheet{position:fixed;inset:0;z-index:8;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:rgba(15,22,24,.35)}
+.panel{position:relative;width:100%;max-width:460px;max-height:86svh;background:var(--paper);border-radius:22px 22px 0 0;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.2);animation:up .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px)}to{transform:none}}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 20px 10px}
+.x{appearance:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ground);color:var(--ink);font:500 24px/1 Figtree,sans-serif;cursor:pointer}
+.pb{overflow-y:auto;padding:0 20px 18px;overscroll-behavior:contain}
+.pf{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--hair)}
+.pf .btn{flex:1}
+ol.rules{margin:0;padding-left:20px}ol.rules li{margin:8px 0;padding-left:4px}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;color:var(--muted)}
 .log li:first-child{color:var(--ink);font-weight:600}
 
-.notice{background:var(--ink);color:var(--ground);border-radius:var(--r);padding:12px 16px;font-size:15px;margin-bottom:20px}
-
-/* end of game sheet */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;padding:0 12px 12px;pointer-events:none}
-.sheet>div{pointer-events:auto;width:100%;max-width:440px;background:var(--paper);border-radius:24px;padding:22px 22px 18px;box-shadow:0 -10px 40px rgba(0,0,0,.18);display:grid;gap:14px;text-align:center}
-.sheet h2{font-size:30px;margin:0}
-.guessline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
-#guessSheet{z-index:7}
-#guessSheet>div{text-align:left;max-height:82vh;overflow-y:auto;gap:12px}
-#guessSheet h2{font-size:24px}
-.chips{display:flex;gap:8px;flex:none}
-.chip{width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer}
-.chip.word{width:auto;padding:0 14px;border-radius:999px;background:var(--ground);border:1.5px solid var(--hair);color:var(--ink);font:600 14px Figtree,sans-serif}
-.chip.sel{outline:3px solid var(--ink);outline-offset:3px}
-.chip:disabled{opacity:.2;cursor:default}
-.gsrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
-.gsrow b{flex:1;font-weight:600}
-.gsfoot{display:flex;gap:10px;position:sticky;bottom:-18px;background:var(--paper);padding:10px 0 4px}
-.gsfoot .btn{flex:1}
-.sheet .stones{display:flex;gap:6px;justify-content:center}
-.sheet .stones .stone{width:14px;height:14px}
-
-/* small message when a plan is done */
-.toast{position:fixed;left:50%;top:16px;z-index:9;transform:translate(-50%,-140%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
-  display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);padding:10px 18px 10px 12px;border-radius:999px;font-weight:600;font-size:15px;
-  box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:calc(100% - 24px);pointer-events:none;visibility:hidden}
-.toast .stone{width:20px;height:20px}
-.toast.show{transform:translate(-50%,0);visibility:visible}
-@media (prefers-reduced-motion:reduce){.toast,.cell .stone,.switch,.switch::after{transition:none}}
-
-/* plan points */
-.pts{font:700 13px/1 Figtree,sans-serif;color:var(--ink);border:1.5px solid var(--hair);border-radius:999px;padding:5px 9px;white-space:nowrap}
-.mine-plan .drop{min-height:40px;padding:0 14px;font-size:14px;border-color:var(--hair)}
-
-/* segmented choices in settings */
-.seg{display:inline-flex;background:var(--paper);border:1.5px solid var(--hair);border-radius:999px;padding:3px;gap:2px;flex-wrap:wrap}
-.seg button{appearance:none;border:0;background:transparent;color:var(--muted);font:600 15px/1 Figtree,sans-serif;min-height:38px;padding:0 13px;border-radius:999px;cursor:pointer}
-.seg button.on{background:var(--ink);color:var(--ground)}
-.set .label{display:grid;line-height:1.3}
-.set .label small{font-size:13px;color:var(--muted)}
-.set.stack{flex-wrap:wrap;padding:10px 0}
-
 /* chat */
-.side{position:relative}
+.msgs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;min-height:120px}
+.msgs li{max-width:80%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--ground);font-size:15px;line-height:1.35;overflow-wrap:anywhere;align-self:flex-start}
+.msgs li.me{align-self:flex-end;background:var(--ink);color:var(--ground);border-radius:16px 16px 4px 16px}
+.msgs li.empty{background:none;color:var(--muted);padding:0;font-size:14px}
+.chatrow{display:flex;gap:8px;flex:1}
+.chatrow input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--hair);background:var(--ground);color:var(--ink)}
 .bubble{position:absolute;top:calc(100% + 6px);left:0;z-index:3;max-width:min(220px,70vw);background:var(--paper);color:var(--ink);font:500 14px/1.3 Figtree,sans-serif;
   padding:8px 12px;border-radius:14px 14px 14px 4px;box-shadow:0 8px 20px rgba(0,0,0,.16);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .2s,transform .2s}
 .side.r .bubble{left:auto;right:0;border-radius:14px 14px 4px 14px}
 .bubble.show{opacity:1;transform:translateY(0)}
-.chat .msgs{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;overscroll-behavior:contain}
-.chat .msgs li{max-width:80%;padding:8px 12px;border-radius:16px 16px 16px 4px;background:var(--paper);font-size:15px;line-height:1.35;overflow-wrap:anywhere;align-self:flex-start}
-.chat .msgs li.me{align-self:flex-end;background:var(--ink);color:var(--ground);border-radius:16px 16px 4px 16px}
-.chat .msgs li.empty{background:none;color:var(--muted);padding:0;font-size:14px}
-.chatrow{display:flex;gap:8px}
-.chatrow input{flex:1;font:16px Figtree,sans-serif;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--hair);background:var(--paper);color:var(--ink)}
-.chatrow .btn{min-height:48px}
-@media (prefers-reduced-motion:reduce){.bubble{transition:none}}
+
+/* guess and drop lists */
+.gsrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.gsrow b{flex:1;font-weight:600}
+.chips{display:flex;gap:8px;flex:none}
+.chip{width:34px;height:34px;border-radius:50%;border:0;padding:0;cursor:pointer}
+.chip.word{width:auto;padding:0 14px;border-radius:999px;background:var(--ground);border:1.5px solid var(--hair);color:var(--ink);font:600 14px Figtree,sans-serif}
+.chip.sel{outline:3px solid var(--ink);outline-offset:3px}
+.chip:disabled{opacity:.2;cursor:default}
+.droprow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.droprow .txt{flex:1}
+.droprow .txt b{display:block;font-weight:600}
+.droprow .txt span{font-size:14px;color:var(--muted)}
+
+/* end of game */
+.result{text-align:center;display:grid;gap:10px;padding:8px 0 4px}
+.result h2{font-size:32px}
+.result .stones{display:flex;gap:6px;justify-content:center}
+.result .stones .stone{width:14px;height:14px}
+
+.notice{background:var(--ink);color:var(--ground);border-radius:14px;padding:12px 16px;font-size:15px;margin-bottom:14px}
+.toast{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top));z-index:9;transform:translate(-50%,-140%);transition:transform .3s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--ink);padding:10px 18px 10px 12px;border-radius:999px;font-weight:600;font-size:15px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18);width:max-content;max-width:calc(100vw - 24px);pointer-events:none;visibility:hidden}
+.toast .stone{width:20px;height:20px}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+@media (prefers-reduced-motion:reduce){.toast,.cell .stone,.switch,.switch::after,.bubble{transition:none}.panel{animation:none}}
 </style>
 </head>
 <body>
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="stone s0" id="toastDot"></span><span id="toastText"></span></div>
-<div class="wrap">
+<div class="app">
   <div id="banner" class="notice" hidden></div>
 
   <!-- HOME -->
-  <section id="home">
+  <section id="home" class="home">
     <div class="mark" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
     <h1>Secret Plans</h1>
     <p class="lede">One board of stones and secret plans. Finish yours before your opponent works them out.</p>
-    <div class="block" style="margin-top:34px">
+    <div class="stack">
       <button class="btn solid wide" id="create">Play with a friend</button>
-      <p class="small" style="margin-top:10px">You'll get a link to send to your friend, then choose the settings together.</p>
-      <button class="btn wide" id="solo" style="margin-top:18px">Play against the computer</button>
+      <button class="btn wide" id="solo">Play against the computer</button>
     </div>
-    <div class="block">
-      <h2>Join a friend</h2>
-      <div class="joinrow">
-        <input class="codein" type="text" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">
-        <button class="btn" id="join">Join</button>
-      </div>
-      <p class="err" id="homeErr" style="margin-top:10px"></p>
+    <div class="divide">or join a friend's game</div>
+    <div class="joinrow">
+      <input class="codein" type="text" id="codeIn" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" aria-label="Room code">
+      <button class="btn" id="join">Join</button>
     </div>
-    <details><summary>How to play</summary><ol class="rules"></ol></details>
+    <p class="err" id="homeErr" style="margin-top:10px"></p>
+    <button class="btn link" data-open="rulesSheet">How to play</button>
   </section>
 
   <!-- LOBBY -->
   <section id="lobby" hidden>
-    <div class="block first" id="inviteBlock">
-      <p class="small">Room code</p>
+    <div class="topbar"><h1>Secret Plans</h1><button class="btn link" data-open="rulesSheet">How to play</button></div>
+    <div class="section" id="inviteBlock">
+      <p class="small">Send this code or link to your friend</p>
       <div class="code" id="roomCode" aria-label="Room code"></div>
-      <div class="share">
-        <button class="btn" id="copy">Copy invite link</button>
-        <span class="small" id="copied"></span>
-      </div>
-      <p class="small" id="roomLink" style="margin-top:10px;overflow-wrap:anywhere"></p>
+      <div class="share"><button class="btn" id="copy">Copy invite link</button><span class="small" id="copied"></span></div>
+      <p class="small" id="roomLink" style="margin-top:8px;overflow-wrap:anywhere;font-size:13px"></p>
     </div>
-    <div class="block">
-      <h2>Players</h2>
-      <div class="players" id="players"></div>
-      <button class="btn solid wide" id="ready" style="margin-top:16px">I'm ready</button>
-      <p class="err" id="lobbyErr" style="margin-top:10px"></p>
+    <div class="section">
+      <div id="players"></div>
     </div>
-    <div class="block" id="lobbyChat"></div>
-    <div class="block">
-      <h2>Settings</h2>
-      <p class="small">Either of you can change these. A change un-readies both players.</p>
-      <div id="settings"></div>
-      <button class="btn quiet" id="reset">Back to default settings</button>
+    <div class="section" id="aiInline"></div>
+    <div class="section setsum">
+      <div><b>Game settings</b><span id="setSummary"></span></div>
+      <button class="btn" data-open="settingsSheet">Change</button>
     </div>
-    <div class="block">
-      <h2>Plans in the deck</h2>
-      <p class="small">"Any color" plans come in four versions, one per stone color.</p>
-      <div class="tiny"><button class="btn quiet" id="all">Turn all on</button><button class="btn quiet" id="none">Turn all off</button></div>
-      <div class="plist" id="picker"></div>
-    </div>
-    <details><summary>How to play</summary><ol class="rules"></ol></details>
+    <p class="err" id="lobbyErr"></p>
   </section>
 
   <!-- GAME -->
   <section id="game" hidden>
-    <div class="head">
+    <div class="ghead">
       <div class="side"><span class="num" id="myScore">0</span><small>You</small><span class="bubble" id="bubMe"></span></div>
       <div class="turn" id="status"></div>
-      <div class="side r"><span class="num" id="theirScore">0</span><small id="oppLabel">Friend</small><span class="bubble" id="bubThem"></span></div>
+      <div class="side r"><small id="oppLabel">Friend</small><span class="num" id="theirScore">0</span><span class="bubble" id="bubThem"></span></div>
     </div>
     <div class="timer" id="timer"><i id="tbar"></i></div>
+    <p class="ticker" id="ticker"></p>
     <div class="slab"><div class="board" id="board" aria-label="Game board"></div></div>
-
-    <div class="plans-head"><h2 id="myPlansTitle">Your plan</h2><span class="small" id="dropsLeft"></span></div>
-    <div class="myplans" id="myPlans"></div>
+    <div class="plans" id="myPlans"></div>
     <div class="their" id="theirPlans"></div>
-    <div class="guessline" id="guessLine"><button class="btn" id="guessBtn">Guess their plan</button><span class="small" id="guessesLeft"></span></div>
-
-    <div class="block" style="margin-top:22px" id="gameChat"></div>
-    <div class="block">
-      <h2>Recent</h2>
-      <ul class="log" id="log"></ul>
-    </div>
-    <details><summary>Plans in this game</summary><div class="plist" id="deck"></div></details>
-    <details><summary>How to play</summary><ol class="rules"></ol></details>
   </section>
 </div>
 
-<div class="chat" id="chat" hidden>
-  <h2>Chat</h2>
-  <ul class="msgs" id="msgs" aria-live="polite"></ul>
-  <form class="chatrow" id="chatForm" autocomplete="off">
-    <input id="chatIn" maxlength="200" placeholder="Write a message" aria-label="Message" enterkeyhint="send">
-    <button class="btn solid" type="submit">Send</button>
-  </form>
-</div>
-<div class="sheet" id="guessSheet" hidden><div>
-  <h2 id="guessTitle">Guess their plan</h2>
-  <p class="small">A right guess scores 1 point and they draw a new plan. A wrong guess ends your turn, and they'll see what you guessed.</p>
-  <div id="guessList"></div>
-  <div class="gsfoot"><button class="btn" id="guessCancel">Cancel</button><button class="btn solid" id="guessGo" disabled>Pick a plan</button></div>
+<!-- bottom bars -->
+<div class="actions" id="lobbyBar" hidden><div>
+  <button class="act" data-open="chatSheet" id="chatBtnL">Chat<small>&nbsp;</small><span class="badge" id="badgeL" hidden></span></button>
+  <button class="act main" id="ready">I'm ready<small>&nbsp;</small></button>
 </div></div>
-<div class="sheet" id="overCard" hidden><div>
-  <div class="stones" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
-  <h2 id="overText"></h2>
-  <p class="small" id="overScore"></p>
-  <button class="btn solid wide" id="again">Back to the lobby</button>
+<div class="actions" id="gameBar" hidden><div>
+  <button class="act" id="guessBtn">Guess<small id="guessesLeft"></small></button>
+  <button class="act" id="dropBtn">Drop<small id="dropsLeft"></small></button>
+  <button class="act" data-open="chatSheet" id="chatBtnG">Chat<small>&nbsp;</small><span class="badge" id="badgeG" hidden></span></button>
+  <button class="act" data-open="moreSheet">More<small>History, rules</small></button>
 </div></div>
 
-<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<div class="actions" id="overBar" hidden><div>
+  <button class="act main" id="showResult">See the result<small>&nbsp;</small></button>
+</div></div>
+
+<!-- panels -->
+<div class="sheet" id="rulesSheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="How to play">
+  <div class="ph"><h2>How to play</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="pb"><ol class="rules"></ol></div>
+</div></div>
+
+<div class="sheet" id="settingsSheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="Game settings">
+  <div class="ph"><h2>Game settings</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="pb">
+    <p class="small">Either of you can change these. A change un-readies both players.</p>
+    <div id="settings"></div>
+    <p class="subhead">Plans in the deck</p>
+    <p class="small">"Any color" plans come in four versions, one per stone color.</p>
+    <div style="display:flex;gap:16px"><button class="btn link" id="all">Turn all on</button><button class="btn link" id="none">Turn all off</button></div>
+    <div id="picker"></div>
+  </div>
+  <div class="pf"><button class="btn" id="reset">Defaults</button><button class="btn solid" data-close>Done</button></div>
+</div></div>
+
+<div class="sheet" id="chatSheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="Chat">
+  <div class="ph"><h2>Chat</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="pb" id="msgBox"><ul class="msgs" id="msgs" aria-live="polite"></ul></div>
+  <div class="pf"><form class="chatrow" id="chatForm" autocomplete="off">
+    <input id="chatIn" maxlength="200" placeholder="Write a message" aria-label="Message" enterkeyhint="send">
+    <button class="btn solid" type="submit">Send</button>
+  </form></div>
+</div></div>
+
+<div class="sheet" id="moreSheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="More">
+  <div class="ph"><h2>History</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="pb">
+    <ul class="log" id="log"></ul>
+    <p class="subhead">Plans in this game</p>
+    <div id="deck"></div>
+    <p class="subhead">How to play</p>
+    <ol class="rules"></ol>
+  </div>
+</div></div>
+
+<div class="sheet" id="dropSheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="Drop a plan">
+  <div class="ph"><h2>Drop a plan</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="pb"><p class="small">You'll draw a new plan instead. This uses your turn.</p><div id="dropList"></div></div>
+</div></div>
+
+<div class="sheet" id="guessSheet" hidden><div class="scrim" data-close></div><div class="panel" role="dialog" aria-label="Guess">
+  <div class="ph"><h2 id="guessTitle">Guess their plan</h2><button class="x" data-close aria-label="Close">&times;</button></div>
+  <div class="pb">
+    <p class="small">A right guess scores 1 point and they draw a new plan. A wrong guess ends your turn, and they'll see what you guessed.</p>
+    <div id="guessList"></div>
+  </div>
+  <div class="pf"><button class="btn solid" id="guessGo" disabled>Pick a plan</button></div>
+</div></div>
+
+<div class="sheet" id="overCard" hidden><div class="scrim"></div><div class="panel" role="dialog" aria-label="Game over">
+  <div class="pb" style="padding-top:22px"><div class="result">
+    <div class="stones" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
+    <h2 id="overText"></h2>
+    <p class="small" id="overScore"></p>
+    <p class="small" id="overPlans"></p>
+  </div></div>
+  <div class="pf"><button class="btn" id="seeBoard">See the board</button><button class="btn solid" id="again">Play again</button></div>
+</div></div>
+
+<script src="https://unpkg.com/mqtt@5.16.1/dist/mqtt.min.js"></script>
 <script>
+
 {
 // ================= board basics =================
 const $ = s => document.querySelector(s);
@@ -891,74 +924,190 @@ function aiChoose(G, lastMove, me, myPlans, belief, settings, dropsLeft, level, 
   return {t:'move', from:[r,c], to:[y,x]};
 }
 
-// ================= connection (PeerJS, phone to phone) =================
-let role = null, peer = null, conn = null, code = '';
-const PREFIX = 'secretplans-v1-';
+// ================= connection (through public message servers) =================
+// Phones never connect to each other directly: both connect out to public MQTT servers over a
+// secure web connection (works on any Wi-Fi or mobile network) and the servers pass messages along.
+// Every message goes through all servers at once; the first copy to arrive is used, so one server
+// being down doesn't matter. Messages are encrypted with a key made from the room code.
+let role = null, conn = null, code = '';
 const qs = new URLSearchParams(location.search);
-// for local testing: ?peerhost=localhost&peerport=9000
-const peerOpts = qs.get('peerhost') ? {host:qs.get('peerhost'), port:+(qs.get('peerport')||9000), path:'/', secure:false} : {};
+const BROKERS = qs.get('broker') ? qs.get('broker').split(',')    // for local testing: ?broker=ws://127.0.0.1:8881
+  : ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081'];
+const myId = Math.random().toString(36).slice(2, 10);
 const guestOnline = () => role==='solo' || !!(conn && conn.open);
 const newCode = () => Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 function banner(t){ const b = $('#banner'); b.textContent = t || ''; b.hidden = !t; }
 function homeError(t){ $('#homeErr').textContent = t; }
+
+const NET = {clients:[], key:null, base:'', inbox:'', outbox:'', n:0, seen:new Set(), seenList:[],
+  peerId:null, peerToken:null, lastHeard:0, online:false, stateSeq:0, gotState:false};
+const enc = new TextEncoder(), dec = new TextDecoder();
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+async function sha(text){ return new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(text))); }
+async function seal(obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, NET.key, enc.encode(JSON.stringify(obj)));
+  return b64(iv) + '.' + b64(ct);
+}
+async function open_(text){
+  const [iv, ct] = String(text).split('.');
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(iv)}, NET.key, unb64(ct));
+  return JSON.parse(dec.decode(pt));
+}
+
+// Connect to every server; resolves once at least one is connected (or rejects after 12 s)
+async function netStart(roomCode, asHost){
+  if (typeof mqtt === 'undefined' || !window.crypto || !crypto.subtle) throw new Error('tools');
+  NET.key = await crypto.subtle.importKey('raw', await sha('secret-plans-key:' + roomCode), 'AES-GCM', false, ['encrypt','decrypt']);
+  NET.base = 'secretplans/v2/' + Array.from((await sha('secret-plans-room:' + roomCode)).slice(0, 10), x => x.toString(16).padStart(2,'0')).join('');
+  NET.inbox = NET.base + (asHost ? '/host' : '/guest');
+  NET.outbox = NET.base + (asHost ? '/guest' : '/host');
+  return new Promise((resolve, reject) => {
+    let done = false;
+    const t = setTimeout(() => { if (!done){ done = true; reject(new Error('servers')); } }, 12000);
+    for (const url of BROKERS){
+      let c;
+      try { c = mqtt.connect(url, {clientId:'sp_' + myId + '_' + Math.random().toString(36).slice(2,6), clean:true, connectTimeout:10000, reconnectPeriod:2000, keepalive:30}); }
+      catch(e){ continue; }
+      c.on('connect', () => {
+        c.subscribe(NET.inbox, {qos:1});
+        if (!done){ done = true; clearTimeout(t); resolve(); }
+      });
+      c.on('message', (topic, payload) => netReceive(payload.toString()));
+      c.on('error', () => {});
+      NET.clients.push(c);
+    }
+  });
+}
+async function netSend(m){
+  if (!NET.key) return;
+  const env = {from:myId, n:++NET.n, m};
+  if (role==='host') env.to = NET.peerId;
+  const text = await seal(env);
+  for (const c of NET.clients) { try { c.publish(NET.outbox, text, {qos:1}); } catch(e){} }
+}
+async function netReceive(text){
+  let env;
+  try { env = await open_(text); } catch(e){ return; }          // not ours, or tampered
+  if (!env || env.from===myId || !env.m) return;
+  const id = env.from + ':' + env.n;
+  if (NET.seen.has(id)) return;                                 // same message from another server
+  NET.seen.add(id); NET.seenList.push(id);
+  if (NET.seenList.length > 600) NET.seen.delete(NET.seenList.shift());
+  if (role==='host') hostReceive(env); else guestReceive(env);
+}
+
+// ---- host side ----
+function hostReceive(env){
+  const m = env.m;
+  if (m.t==='hello'){
+    const known = env.from===NET.peerId || (NET.peerToken && m.token===NET.peerToken);
+    if (!NET.peerId || known || !NET.online){
+      NET.peerId = env.from; NET.peerToken = m.token; NET.lastHeard = Date.now();
+      setOnline(true);
+    } else {
+      // someone else is already playing: tell the newcomer
+      seal({from:myId, n:++NET.n, to:env.from, m:{t:'full'}}).then(text => { for (const c of NET.clients) { try { c.publish(NET.outbox, text, {qos:1}); } catch(e){} } });
+    }
+    return;
+  }
+  if (env.from !== NET.peerId) return;
+  NET.lastHeard = Date.now();
+  if (!NET.online) setOnline(true);
+  if (m.t==='ping') return;
+  onData(m);
+}
+function setOnline(v){
+  NET.online = v;
+  if (v){ banner(''); broadcast(); }
+  else if (S){ S.ready[1] = false; banner('Your friend lost connection. They can rejoin with the same link.'); broadcast(); }
+}
+
+// ---- guest side ----
+function guestReceive(env){
+  if (env.to && env.to !== myId) return;
+  const m = env.m;
+  NET.peerId = env.from; NET.lastHeard = Date.now();
+  if (!NET.online){ NET.online = true; banner(''); }
+  if (m.t==='ping') return;
+  if (m.t==='state'){
+    if (typeof m.seq==='number' && m.seq < NET.stateSeq) return;  // an old copy arrived late
+    NET.stateSeq = m.seq || 0;
+    if (!NET.gotState){ NET.gotState = true; homeError(''); history.replaceState(null, '', linkFor(code)); }
+  }
+  onData(m);
+}
+
+// heartbeats: each side says "still here" every 3 s; 12 s of silence means the other side dropped
+setInterval(() => {
+  if (role!=='host' && role!=='guest') return;
+  if (role==='guest' && !NET.gotState) return;
+  if (role==='host' && !NET.peerId) return;
+  netSend({t:'ping'});
+  if (NET.online && Date.now() - NET.lastHeard > 12000){
+    if (role==='host') setOnline(false);
+    else { NET.online = false; banner('Connection lost. Trying to reconnect…'); }
+  }
+}, 3000);
 
 function onData(m){
   if (!m || typeof m !== 'object') return;
   if (m.t==='chat') { if (typeof m.text==='string' && m.text.trim() && V && (V.phase==='lobby' || V.settings.chat)) addMsg('them', m.text.slice(0,200)); return; }
   if (role==='host') act(1, m);
   else if (m.t==='state') show(m.v);
-  else if (m.t==='full') homeError('This game already has two players.');
+  else if (m.t==='full') { NET.full = true; homeError('This game already has two players.'); }
 }
-function createGame(){
-  if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
+
+let stateSeq = 0;
+conn = { get open(){ return NET.online; }, send(m){ if (m && m.t==='state') m.seq = ++stateSeq; netSend(m); } };
+
+async function createGame(){
   role = 'host'; code = newCode(); S = newHostState();
   homeError(''); $('#create').disabled = true; $('#create').textContent = 'Creating…';
-  peer = new Peer(PREFIX + code, peerOpts);
-  peer.on('open', () => broadcast());
-  peer.on('connection', c => {
-    if (guestOnline()) { c.on('open', () => { c.send({t:'full'}); setTimeout(() => c.close(), 500); }); return; }
-    conn = c;
-    c.on('open', () => { banner(''); broadcast(); });
-    c.on('data', m => { if (c === conn) onData(m); });
-    c.on('close', () => { if (c === conn){ S.ready[1] = false; banner('Your friend lost connection. They can rejoin with the same link.'); broadcast(); } });
-  });
-  peer.on('error', e => {
-    if (e.type === 'unavailable-id') { peer.destroy(); return createGame(); }
-    if (!V) { homeError('Couldn’t create the game (' + e.type + '). Try again.'); $('#create').disabled = false; $('#create').textContent = 'Play with a friend'; }
-    else banner('Connection problem (' + e.type + ').');
-  });
-  peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+  try { await netStart(code, true); broadcast(); }
+  catch(e){
+    role = null;
+    homeError(e.message==='tools' ? 'Your browser couldn’t load the game’s connection tools. Check your internet, then reload.' : 'Couldn’t reach the game servers. Check your internet connection and try again.');
+    $('#create').disabled = false; $('#create').textContent = 'Play with a friend';
+  }
 }
 function playSolo(){
   role = 'solo'; S = newHostState(); S.ready = [false, true];
   broadcast();
 }
-function joinGame(c){
-  if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
+async function joinGame(c){
   c = (c||'').trim().toUpperCase();
   if (!/^[A-Z0-9]{5}$/.test(c)) return homeError('Enter the 5-letter code from your friend.');
+  if (role) return;
   role = 'guest'; code = c;
-  homeError('Joining…');
-  peer = new Peer(peerOpts);
-  peer.on('open', () => {
-    conn = peer.connect(PREFIX + code, {reliable:true});
-    conn.on('open', () => { homeError(''); banner(''); history.replaceState(null, '', linkFor(code)); });
-    conn.on('data', onData);
-    conn.on('close', () => banner('Lost connection to the game. Reload the page to rejoin.'));
-  });
-  peer.on('error', e => {
-    if (e.type === 'peer-unavailable') homeError('No game with that code. Check the code, or ask your friend to create a new game.');
-    else homeError('Couldn’t join (' + e.type + '). Try again.');
-  });
+  homeError('Joining…'); $('#join').disabled = true;
+  // remember who we are, so reloading the page rejoins the same seat
+  let token = null;
+  try { token = localStorage.getItem('sp-token-' + c); if (!token){ token = Math.random().toString(36).slice(2); localStorage.setItem('sp-token-' + c, token); } } catch(e){ token = myId; }
+  try { await netStart(code, false); }
+  catch(e){
+    role = null; $('#join').disabled = false;
+    return homeError(e.message==='tools' ? 'Your browser couldn’t load the game’s connection tools. Check your internet, then reload.' : 'Couldn’t reach the game servers. Check your internet connection and try again.');
+  }
+  // say hello until the host answers (the host may still be connecting)
+  const t0 = Date.now();
+  const hello = () => {
+    if (NET.gotState || NET.full) return;
+    if (Date.now() - t0 > 20000){ role = null; $('#join').disabled = false; return homeError('No game with that code. Check the code, or ask your friend to create a new game.'); }
+    netSend({t:'hello', token});
+    setTimeout(hello, 2000);
+  };
+  hello();
 }
 function send(m){
   if (role === 'host' || role === 'solo') act(0, m);
   else if (guestOnline()) conn.send(m);
-  else banner('Not connected.');
+  else banner('Not connected right now. Trying to reconnect…');
 }
 function linkFor(c){
   const u = new URL(location.href); u.search = '';
-  for (const k of ['peerhost','peerport']) if (qs.get(k)) u.searchParams.set(k, qs.get(k));
+  if (qs.get('broker')) u.searchParams.set('broker', qs.get('broker'));
   u.searchParams.set('room', c);
   return u.toString();
 }
@@ -973,7 +1122,7 @@ function rulesHTML(s){
     several ? `You each get ${s.hand} secret plans, like “three red stones in a line”.` : 'You each get a secret plan, like “three red stones in a line”.',
     s.points==='diff' ? `Every new plan needs ${s.moves} to ${s.moves+2} moves to finish. Each move beyond ${s.moves} is worth an extra point, so plans are worth 1, 2 or 3 points.` : `Every new plan needs about ${s.moves} moves to finish, and is worth 1 point.`,
     'On your turn, slide any stone, of any color, as far as you like up, down, left or right. Or drop a plan and draw a new one, which uses your turn' + (s.drops<0 ? '.' : ` (you have ${s.drops} drop${s.drops===1?'':'s'} per game).`),
-    s.guesses ? `Or, instead of moving, guess one of ${OPP()}\u2019s plans (${s.guesses<0 ? 'unlimited guesses' : `${s.guesses} guess${s.guesses===1?'':'es'} per game`}). A right guess scores 1 point and they draw a new plan. A wrong guess just ends your turn.` : null,
+    s.guesses ? `Or, instead of moving, guess one of ${OPP()}’s plans (${s.guesses<0 ? 'unlimited guesses' : `${s.guesses} guess${s.guesses===1?'':'es'} per game`}). A right guess scores 1 point and they draw a new plan. A wrong guess just ends your turn.` : null,
     `You can’t slide the stone ${OPP()} just moved straight back to where it was.`,
     several && s.mode==='all' ? 'You score only when all your plans are true at the same moment. You get all their points, show them, and draw new ones.' : 'When a plan comes true, its owner scores its points, even if the other player made the move. The finished plan is shown to both of you, and its owner draws a new one.',
     s.secs ? `You have ${s.secs} seconds per turn. If time runs out, your turn is skipped.` : 'There’s no time limit per turn.',
@@ -982,8 +1131,7 @@ function rulesHTML(s){
 }
 const plansList = pls => pls.map(planName).join(' and ');
 function logText(e, me){
-  const you = e.p===me;
-  const They = cap(OPP());
+  const you = e.p===me, They = cap(OPP());
   if (e.k==='start') return you ? 'New game. You go first.' : `New game. ${They} goes first.`;
   if (e.k==='done') return (you ? 'You finished ' : `${They} finished `) + plansList(e.plans) + ` (+${e.pts})` + (e.by!==e.p ? (e.by===me ? ', thanks to your move' : ', thanks to their move') : '');
   if (e.k==='drop') return you ? 'You swapped a plan' : `${They} swapped a plan`;
@@ -1002,53 +1150,60 @@ function bubble(sel, text){
   const b = $(sel); b.textContent = text; b.classList.add('show');
   clearTimeout(b._h); b._h = setTimeout(() => b.classList.remove('show'), 3200);
 }
+
+// ----- panels that slide up -----
+function openSheet(id){ const s = $('#'+id); if (!s) return; s.hidden = false; if (id==='chatSheet'){ unread = 0; renderChat(); setTimeout(() => $('#chatIn').focus(), 60); } }
+function closeSheet(id){ const s = $('#'+id); if (s) s.hidden = true; }
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o && !o.disabled){ openSheet(o.dataset.open); return; }
+  const c = e.target.closest('[data-close]'); if (c){ c.closest('.sheet').hidden = true; }
+});
+document.addEventListener('keydown', e => { if (e.key==='Escape') document.querySelectorAll('.sheet:not([hidden])').forEach(s => { if (s.id!=='overCard') s.hidden = true; }); });
+
 // ----- chat -----
-let MSGS = [], lastSent = 0;
+let MSGS = [], lastSent = 0, unread = 0;
 function addMsg(from, text){
   MSGS.push({from, text}); MSGS = MSGS.slice(-100);
+  const open = !$('#chatSheet').hidden;
+  if (from==='them' && !open){ unread++; if (V && V.phase!=='lobby') bubble('#bubThem', text); }
   renderChat();
-  if (from==='them' && V && V.phase!=='lobby') bubble('#bubThem', text);
 }
 function renderChat(){
   const ul = $('#msgs');
   ul.innerHTML = '';
   if (!MSGS.length){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = 'No messages yet. Say hi.'; ul.append(li); }
   for (const m of MSGS){ const li = document.createElement('li'); if (m.from==='me') li.className = 'me'; li.textContent = m.text; ul.append(li); }
-  ul.scrollTop = ul.scrollHeight;
+  $('#msgBox').scrollTop = $('#msgBox').scrollHeight;
   const canTalk = role==='solo' || (conn && conn.open);
   $('#chatIn').disabled = !canTalk;
   $('#chatIn').placeholder = canTalk ? 'Write a message' : 'Chat opens when your friend joins';
-}
-function placeChat(){
-  const slot = !V ? null : V.phase==='lobby' ? $('#lobbyChat') : $('#gameChat');
-  const on = !!slot && (V.phase==='lobby' || V.settings.chat);
-  if (slot && on && $('#chat').parentElement !== slot) slot.append($('#chat'));
-  $('#lobbyChat').hidden = !(V && V.phase==='lobby');
-  $('#gameChat').hidden = !(V && V.phase!=='lobby' && V.settings.chat);
-  $('#chat').hidden = !on;
-  renderChat();
+  for (const id of ['#badgeL','#badgeG']){ $(id).textContent = unread; $(id).hidden = !unread; }
 }
 document.querySelectorAll('.rules').forEach(o => o.innerHTML = rulesHTML());
 
-// ----- lobby settings -----
+// ----- settings -----
 function setSetting(k, v){ const s = cleanSettings(V.settings); s[k] = v; send({t:'settings', settings:s}); }
-function settingsHTML(s){
-  return ORDER.filter(k => !CHOICES[k].only || CHOICES[k].only(s)).map(k => {
-    const c = CHOICES[k], v = s[k];
-    const label = `<span class="label">${c.label}${c.hint ? `<small>${c.hint}</small>` : ''}</span>`;
-    if (c.type==='seg') return `<div class="set">${label}<div class="seg" data-k="${k}">${c.opts.map(([ov,ol]) => `<button data-v="${ov}" class="${ov===v?'on':''}" aria-pressed="${ov===v}">${ol}</button>`).join('')}</div></div>`;
-    if (c.type==='step') return `<div class="set">${label}<div class="stepper" data-k="${k}"><button data-d="-1" aria-label="Less">&minus;</button><output>${c.show(v)}</output><button data-d="1" aria-label="More">+</button></div></div>`;
-    return `<div class="set">${label}<input class="switch" type="checkbox" data-k="${k}" ${v?'checked':''} aria-label="${c.label}"></div>`;
-  }).join('');
+function settingRow(k, s){
+  const c = CHOICES[k], v = s[k];
+  const label = `<span class="label">${c.label}${c.hint ? `<small>${c.hint}</small>` : ''}</span>`;
+  if (c.type==='seg') return `<div class="set">${label}<div class="seg" data-k="${k}">${c.opts.map(([ov,ol]) => `<button data-v="${ov}" class="${ov===v?'on':''}" aria-pressed="${ov===v}">${ol}</button>`).join('')}</div></div>`;
+  if (c.type==='step') return `<div class="set">${label}<div class="stepper" data-k="${k}"><button data-d="-1" aria-label="Less">&minus;</button><output>${c.show(v)}</output><button data-d="1" aria-label="More">+</button></div></div>`;
+  return `<div class="set">${label}<input class="switch" type="checkbox" data-k="${k}" ${v?'checked':''} aria-label="${c.label}"></div>`;
 }
-$('#settings').addEventListener('click', e => {
+function settingsClick(e){
   const b = e.target.closest('button'); if (!b || !V) return;
   const seg = b.closest('.seg'), st = b.closest('.stepper');
   if (seg){ const k = seg.dataset.k; const opt = CHOICES[k].opts.find(o => String(o[0])===b.dataset.v); if (opt) setSetting(k, opt[0]); }
   else if (st){ const k = st.dataset.k, list = CHOICES[k].list; const i = Math.max(0, Math.min(list.length-1, list.indexOf(V.settings[k]) + (+b.dataset.d))); setSetting(k, list[i]); }
-});
+}
+$('#settings').addEventListener('click', settingsClick);
+$('#aiInline').addEventListener('click', settingsClick);
 $('#settings').addEventListener('change', e => { const i = e.target.closest('input.switch'); if (i && V) setSetting(i.dataset.k, i.checked); });
-$('#reset').addEventListener('click', () => send({t:'settings', settings:cleanSettings(DEFAULTS)}));
+$('#reset').addEventListener('click', () => send({t:'settings', settings:{...cleanSettings(DEFAULTS), ai:V.settings.ai}}));
+function summary(s){
+  const parts = [`${s.size}×${s.size} board`, `${s.hand} plan${s.hand>1?'s':''} each`, `first to ${s.goal}`, s.secs ? `${s.secs}\u00a0s per turn` : 'no timer'];
+  return cap(parts.join(', ')) + '.';
+}
 
 const planRow = (f, extra) => `${miniHTML(f)}<div class="txt"><b>${f.name}${f.colored ? ' <span>(any color)</span>' : ''}</b><span>${esc(f.text(COLORS[1],1))}</span></div>${extra||''}`;
 $('#picker').addEventListener('change', () => setSetting('fams', [...document.querySelectorAll('#picker input:checked')].map(i => i.dataset.f)));
@@ -1072,22 +1227,36 @@ function show(v){
   render();
 }
 
+let overSeen = false;
 function render(){
   if (!V) return;
+  const lobby = V.phase === 'lobby';
   $('#home').hidden = true;
-  $('#lobby').hidden = V.phase !== 'lobby';
-  $('#game').hidden = V.phase === 'lobby';
-  $('#overCard').hidden = V.phase !== 'over';
+  $('#lobby').hidden = !lobby;
+  $('#game').hidden = lobby;
+  $('#lobbyBar').hidden = !lobby;
+  $('#gameBar').hidden = lobby || V.phase === 'over';
+  $('#overBar').hidden = !(V.phase === 'over' && overSeen);
+  if (V.phase !== 'over') overSeen = false;
+  $('#overCard').hidden = V.phase !== 'over' || overSeen;
   document.querySelectorAll('.rules').forEach(o => o.innerHTML = rulesHTML(V.settings));
-  if (V.phase === 'lobby') renderLobby(); else renderGame();
-  placeChat();
+  if (lobby){ closeSheet('guessSheet'); closeSheet('dropSheet'); closeSheet('moreSheet'); renderLobby(); }
+  else { closeSheet('settingsSheet'); renderGame(); }
+  // chat button: always in the lobby, in the game only when chat is on
+  $('#chatBtnG').hidden = !V.settings.chat;
+  if (!lobby && !V.settings.chat) closeSheet('chatSheet');
+  renderChat();
 }
 
 function renderLobby(){
   const s = V.settings, me = V.me;
+  $('#inviteBlock').hidden = role==='solo';
   $('#roomCode').innerHTML = code.split('').map(ch => `<span>${esc(ch)}</span>`).join('');
   $('#roomLink').textContent = linkFor(code);
-  $('#settings').innerHTML = settingsHTML(s);
+  $('#aiInline').hidden = role!=='solo';
+  if (role==='solo') $('#aiInline').innerHTML = settingRow('ai', s).replace('class="set"', 'class="set" style="border:0;min-height:0"');
+  $('#setSummary').textContent = summary(s);
+  $('#settings').innerHTML = ORDER.filter(k => k!=='ai' && (!CHOICES[k].only || CHOICES[k].only(s))).map(k => settingRow(k, s)).join('');
   $('#picker').innerHTML = FAM.map(f => `<label class="prow${s.fams.includes(f.id) ? '' : ' off'}">${planRow(f, `<input class="switch" type="checkbox" data-f="${f.id}" ${s.fams.includes(f.id)?'checked':''} aria-label="${f.name}">`)}</label>`).join('');
   const row = i => {
     const online = V.online[i];
@@ -1097,23 +1266,23 @@ function renderLobby(){
   };
   $('#players').innerHTML = row(me) + row(1-me);
   const ok = enoughPlans(s);
-  $('#inviteBlock').hidden = role==='solo';
-  $('#lobbyErr').textContent = !ok ? `Turn on more plans: there aren’t enough for ${s.hand} plan${s.hand>1?'s':''} each.` : !V.online[1] ? 'Send the invite link to your friend.' : '';
-  $('#lobbyErr').style.color = !ok ? '' : 'var(--muted)';
+  $('#lobbyErr').textContent = !ok ? `Turn on more plans in the settings: there aren’t enough for ${s.hand} plan${s.hand>1?'s':''} each.` : '';
   const r = $('#ready');
-  r.textContent = V.dealing ? 'Dealing plans…' : V.ready[me] ? 'Not ready yet' : 'I’m ready';
-  r.className = 'btn wide ' + (V.ready[me] && !V.dealing ? '' : 'solid');
+  r.innerHTML = (V.dealing ? 'Dealing plans…' : V.ready[me] ? 'Not ready yet' : 'I’m ready') +
+    `<small>${!V.online[1] ? 'Waiting for your friend' : V.ready[me] && !V.ready[1-me] ? `Waiting for ${OPP()}` : '&nbsp;'}</small>`;
+  r.classList.toggle('main', !V.ready[me] || V.dealing);
   r.disabled = V.dealing || (!ok && !V.ready[me]);
 }
 
 function renderGame(){
   const me = V.me, myTurn = V.phase==='game' && V.turn===me, s = V.settings;
   const st = $('#status');
-  st.textContent = V.phase==='over' ? 'Game over' : myTurn ? 'Your turn' : role==='solo' ? 'Thinking\u2026' : 'Their turn';
-  $('#oppLabel').textContent = role==='solo' ? 'Computer' : 'Friend';
+  st.textContent = V.phase==='over' ? (V.winner===me ? 'You won' : `${cap(OPP())} won`) : myTurn ? 'Your turn' : role==='solo' ? 'Thinking…' : 'Their turn';
   st.className = 'turn' + (myTurn ? ' mine' : '');
+  $('#oppLabel').textContent = role==='solo' ? 'Computer' : 'Friend';
   $('#myScore').textContent = V.scores[me];
   $('#theirScore').textContent = V.scores[1-me];
+  $('#ticker').textContent = V.log.length ? logText(V.log[0], me) : '';
 
   const tg = sel ? targetsFor(V.B, sel[0], sel[1], V.lastMove, V.turn) : [];
   const isT = (r,c) => tg.some(([y,x]) => y===r && x===c);
@@ -1135,31 +1304,31 @@ function renderGame(){
   board.className = 'board n' + N;
   board.innerHTML = h;
 
-
-  // my plans
+  // plans: mine as compact rows, theirs as one line
   const mine = V.plans[me] || [], theirs = V.plans[1-me] || [];
-  const canDrop = myTurn && V.drops[me] !== 0;
-  $('#myPlansTitle').textContent = mine.length > 1 ? 'Your plans' : 'Your plan';
-  $('#dropsLeft').textContent = V.phase!=='game' ? '' : V.drops[me] < 0 ? 'Unlimited drops' : `${V.drops[me]} drop${V.drops[me]===1?'':'s'} left`;
-  $('#myPlans').innerHTML = mine.map((p,i) => `<div class="mine-plan">${miniHTML(famById[p.f], p.col, true)}<div class="txt"><b>${esc(planName(p))}</b><span>${esc(planText(p))}</span></div>
-      <div style="display:grid;gap:8px;justify-items:end"><span class="pts">${ptsLabel(p.pts)}</span>${V.phase==='game' ? `<button class="btn drop" data-drop="${i}" ${canDrop ? '' : 'disabled'}>Drop</button>` : ''}</div></div>`).join('');
+  $('#game').style.setProperty('--reserve', (300 + 64*mine.length) + 'px');
+  $('#myPlans').innerHTML = mine.map(p => `<div class="pl-row${mine.length>1 ? ' many' : ''}">${miniHTML(famById[p.f], p.col)}<div class="txt"><b>${esc(planName(p))}</b><span>${esc(planText(p))}</span></div><span class="pts">${ptsLabel(p.pts)}</span></div>`).join('');
   $('#theirPlans').innerHTML = theirs.every(p => !p)
-    ? `<span class="backs" aria-hidden="true">${theirs.map(() => '<span class="back"></span>').join('')}</span><span>${cap(OPP())}\u2019s ${theirs.length>1 ? `${theirs.length} plans are` : 'plan is'} <b>hidden</b>. Watch the moves.</span>`
-    : `<span>${cap(OPP())}\u2019s ${theirs.length>1 ? 'plans were' : 'plan was'} <b>${esc(plansList(theirs))}</b></span>`;
+    ? `<span class="backs" aria-hidden="true">${theirs.map(() => '<span class="back"></span>').join('')}</span><span>${cap(OPP())}’s ${theirs.length>1 ? `${theirs.length} plans are` : 'plan is'} hidden. Watch the moves.</span>`
+    : `<span>${cap(OPP())}’s ${theirs.length>1 ? 'plans were' : 'plan was'} <b>${esc(plansList(theirs))}</b></span>`;
 
-  // guessing
-  const gLeft = V.guesses ? V.guesses[me] : 0;
-  $('#guessLine').hidden = V.phase!=='game' || !s.guesses;
-  $('#guessesLeft').textContent = gLeft < 0 ? 'Unlimited guesses' : `${gLeft} guess${gLeft===1?'':'es'} left`;
+  // action bar
+  const gLeft = V.guesses ? V.guesses[me] : 0, dLeft = V.drops[me];
+  $('#guessBtn').hidden = !s.guesses;
+  $('#guessesLeft').textContent = gLeft < 0 ? 'unlimited' : `${gLeft} left`;
   $('#guessBtn').disabled = !myTurn || gLeft===0;
-  $('#guessBtn').textContent = theirs.length > 1 ? 'Guess one of their plans' : 'Guess their plan';
-  if (!myTurn) closeGuess();
+  $('#dropBtn').hidden = s.drops===0;
+  $('#dropsLeft').textContent = dLeft < 0 ? 'unlimited' : `${dLeft} left`;
+  $('#dropBtn').disabled = !myTurn || dLeft===0;
+  if (!myTurn){ closeSheet('guessSheet'); closeSheet('dropSheet'); }
 
+  // history panel
   $('#log').innerHTML = V.log.map(e => `<li>${esc(logText(e, me))}</li>`).join('');
   $('#deck').innerHTML = FAM.filter(f => s.fams.includes(f.id)).map(f => `<div class="prow">${planRow(f)}</div>`).join('');
   if (V.phase==='over'){
     $('#overText').textContent = V.winner===me ? 'You win' : `${cap(OPP())} wins`;
     $('#overScore').textContent = `${V.scores[me]} to ${V.scores[1-me]}`;
+    $('#overPlans').textContent = theirs.every(p => p) ? `${cap(OPP())}’s last ${theirs.length>1 ? 'plans were' : 'plan was'} ${plansList(theirs)}.` : '';
   }
   tick();
 }
@@ -1183,11 +1352,18 @@ $('#board').addEventListener('click', e => {
   else sel = null;
   renderGame();
 });
-$('#myPlans').addEventListener('click', e => { const b = e.target.closest('[data-drop]'); if (b && !b.disabled) send({t:'drop', i:+b.dataset.drop}); });
-// ----- guess sheet -----
+
+// ----- drop panel -----
+$('#dropBtn').addEventListener('click', () => {
+  if (!V || V.phase!=='game' || V.turn!==V.me) return;
+  const mine = V.plans[V.me] || [];
+  $('#dropList').innerHTML = mine.map((p,i) => `<div class="droprow">${miniHTML(famById[p.f], p.col)}<div class="txt"><b>${esc(planName(p))}</b><span>${ptsLabel(p.pts)}</span></div><button class="btn" data-drop="${i}">Drop</button></div>`).join('');
+  openSheet('dropSheet');
+});
+$('#dropList').addEventListener('click', e => { const b = e.target.closest('[data-drop]'); if (b){ send({t:'drop', i:+b.dataset.drop}); closeSheet('dropSheet'); } });
+
+// ----- guess panel -----
 let gsel = null;
-function openGuess(){ gsel = null; renderGuess(); $('#guessSheet').hidden = false; }
-function closeGuess(){ $('#guessSheet').hidden = true; }
 function renderGuess(){
   const mine = V.plans[V.me] || [];
   const isMine = p => mine.some(m => same(m, p));
@@ -1201,11 +1377,11 @@ function renderGuess(){
     `<div class="gsrow">${miniHTML(f)}<b>${f.name}</b><div class="chips">${f.colored ? [1,2,3,4].map(c => chip(f,c)).join('') : chip(f,0)}</div></div>`).join('');
   const go = $('#guessGo'); go.disabled = !gsel; go.textContent = gsel ? `Guess ${planName(gsel)}` : 'Pick a plan';
 }
-$('#guessBtn').addEventListener('click', () => { if (V && V.phase==='game' && V.turn===V.me) openGuess(); });
-$('#guessCancel').addEventListener('click', closeGuess);
+$('#guessBtn').addEventListener('click', () => { if (V && V.phase==='game' && V.turn===V.me){ gsel = null; renderGuess(); openSheet('guessSheet'); } });
 $('#guessList').addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b || b.disabled) return; gsel = {f:b.dataset.f, col:+b.dataset.c}; renderGuess(); });
-$('#guessGo').addEventListener('click', () => { if (gsel){ send({t:'guess', plan:gsel}); closeGuess(); } });
+$('#guessGo').addEventListener('click', () => { if (gsel){ send({t:'guess', plan:gsel}); closeSheet('guessSheet'); } });
 
+// ----- chat -----
 $('#chatForm').addEventListener('submit', e => {
   e.preventDefault();
   const text = $('#chatIn').value.trim().slice(0,200);
@@ -1216,8 +1392,11 @@ $('#chatForm').addEventListener('submit', e => {
   lastSent = Date.now();
   $('#chatIn').value = '';
 });
+
 $('#ready').addEventListener('click', () => send({t:'ready', v:!V.ready[V.me]}));
 $('#again').addEventListener('click', () => send({t:'lobby'}));
+$('#seeBoard').addEventListener('click', () => { overSeen = true; render(); });
+$('#showResult').addEventListener('click', () => { overSeen = false; render(); });
 $('#create').addEventListener('click', createGame);
 $('#solo').addEventListener('click', playSolo);
 $('#join').addEventListener('click', () => joinGame($('#codeIn').value));
