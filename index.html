@@ -212,10 +212,11 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
   <section id="home">
     <div class="mark" aria-hidden="true"><span class="stone s1"></span><span class="stone s2"></span><span class="stone s3"></span><span class="stone s4"></span></div>
     <h1>Secret Plans</h1>
-    <p class="lede">Two phones, one board of stones, and secret plans. Finish yours before your friend works them out.</p>
+    <p class="lede">One board of stones and secret plans. Finish yours before your opponent works them out.</p>
     <div class="block" style="margin-top:34px">
-      <button class="btn solid wide" id="create">Create a game</button>
+      <button class="btn solid wide" id="create">Play with a friend</button>
       <p class="small" style="margin-top:10px">You'll get a link to send to your friend, then choose the settings together.</p>
+      <button class="btn wide" id="solo" style="margin-top:18px">Play against the computer</button>
     </div>
     <div class="block">
       <h2>Join a friend</h2>
@@ -230,7 +231,7 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
 
   <!-- LOBBY -->
   <section id="lobby" hidden>
-    <div class="block first">
+    <div class="block first" id="inviteBlock">
       <p class="small">Room code</p>
       <div class="code" id="roomCode" aria-label="Room code"></div>
       <div class="share">
@@ -265,7 +266,7 @@ ol{margin:10px 0 0;padding-left:20px}ol li{margin:8px 0;padding-left:4px}
     <div class="head">
       <div class="side"><span class="num" id="myScore">0</span><small>You</small><span class="bubble" id="bubMe"></span></div>
       <div class="turn" id="status"></div>
-      <div class="side r"><span class="num" id="theirScore">0</span><small>Friend</small><span class="bubble" id="bubThem"></span></div>
+      <div class="side r"><span class="num" id="theirScore">0</span><small id="oppLabel">Friend</small><span class="bubble" id="bubThem"></span></div>
     </div>
     <div class="timer" id="timer"><i id="tbar"></i></div>
     <div class="slab"><div class="board" id="board" aria-label="Game board"></div></div>
@@ -309,6 +310,7 @@ const centers = () => N % 2 ? [[(N-1)/2,(N-1)/2]] : [[N/2-1,N/2-1],[N/2-1,N/2],[
 const partner = col => col % 4 + 1;
 const pos = (G,col) => { const s=[]; for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (G[r][c]===col) s.push([r,c]); return s; };
 const touch = (G,r,c,test) => D.some(([a,b]) => inb(r+a,c+b) && test(G[r+a][c+b]));
+const OPP = () => role==='solo' ? 'the computer' : 'your friend';
 const esc = s => String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const allOrThree = () => PER_COLOR[N] === 3 ? 'All three' : 'Three';
 
@@ -447,7 +449,11 @@ function makePool(fams){ const pool = []; for (const id of fams){ const f = famB
 function deal(G, st, avoidSame, hand){
   const K = st.moves;
   const target = st.points==='diff' ? K + [0,0,0,0,0,1,1,1,2,2][Math.floor(Math.random()*10)] : K;
-  const cands = shuffle(makePool(st.fams).filter(p => !avoidSame.some(a => same(a,p)) && !hand.some(h => clash(h,p))));
+  // prefer plans that don't fight over the same color as the opponent's plans (still allowed, just tried last)
+  const colorsOf = p => !p.col ? [] : p.f==='couples' ? [p.col, partner(p.col)] : [p.col];
+  const theirCols = new Set(avoidSame.flatMap(colorsOf));
+  const ok = shuffle(makePool(st.fams).filter(p => !avoidSame.some(a => same(a,p)) && !hand.some(h => clash(h,p))));
+  const cands = [...ok.filter(p => !colorsOf(p).some(c => theirCols.has(c))), ...ok.filter(p => colorsOf(p).some(c => theirCols.has(c)))];
   const t0 = performance.now();
   let best = null;
   for (const p of cands){
@@ -478,8 +484,9 @@ function targetsFor(G, r, c, lastMove, turn){
 }
 
 // ================= settings =================
-const DEFAULTS = {goal:5, secs:10, size:5, hand:1, mode:'each', moves:3, points:'diff', drops:2, reactions:true, fams:FAM.map(f=>f.id)};
+const DEFAULTS = {ai:'medium', goal:5, secs:10, size:5, hand:1, mode:'each', moves:3, points:'diff', drops:2, reactions:true, fams:FAM.map(f=>f.id)};
 const CHOICES = {
+  ai:     {label:'Computer level', type:'seg', opts:[['easy','Easy'],['medium','Medium'],['hard','Hard']], only:() => role==='solo'},
   size:   {label:'Board size', type:'seg', opts:[[5,'5×5'],[6,'6×6'],[7,'7×7']]},
   hand:   {label:'Secret plans each', type:'seg', opts:[[1,'1'],[2,'2'],[3,'3']]},
   mode:   {label:'Scoring with several plans', type:'seg', opts:[['each','Each on its own'],['all','All at once']], only:s => s.hand>1},
@@ -490,7 +497,7 @@ const CHOICES = {
   drops:  {label:'Drops per game', hint:'Swapping a plan for a new one', type:'step', list:[-1,0,1,2,3,4,5], show:v => v<0 ? 'Unlimited' : v},
   reactions:{label:'Quick reactions', hint:'Silent emoji during the game', type:'switch'}
 };
-const ORDER = ['size','hand','mode','moves','points','goal','secs','drops','reactions'];
+const ORDER = ['ai','size','hand','mode','moves','points','goal','secs','drops','reactions'];
 function cleanSettings(s){
   s = s || {};
   const pick = (k, d) => { const c = CHOICES[k]; const list = c.type==='seg' ? c.opts.map(o=>o[0]) : c.type==='step' ? c.list : [true,false]; return list.includes(s[k]) ? s[k] : d; };
@@ -521,6 +528,7 @@ function startGame(){
   S.scores = [0,0]; S.drops = [st.drops, st.drops]; S.lastMove = null; S.winner = null;
   S.turn = S.games % 2; S.games++;
   S.log = []; addLog({k:'start', p:S.turn});
+  S.ai = role==='solo' ? {belief:aiNewBelief(st), mem:{}} : null;
   S.phase = 'game';
   S.deadline = st.secs ? Date.now() + st.secs*1000 : 0;
 }
@@ -542,6 +550,8 @@ function resolveBoard(mover){
     const pts = pls.reduce((a,pl) => a + pl.pts, 0);
     S.scores[i] += pts;
     addLog({k:'done', p:i, plans:pls, pts, by:mover});
+    if (S.ai && i===0) aiForget(S.ai.belief, pls);
+    if (S.ai) aiReact(i===1 ? '\u{1F60F}' : '\u{1F624}', 0.6);
     toast({p:i, plans:pls, pts});
   }
   const reached = [0,1].filter(i => S.scores[i] >= S.settings.goal);
@@ -563,7 +573,7 @@ function act(p, m){
   if (m.t==='settings' && S.phase==='lobby' && !S.dealing){
     const next = cleanSettings(m.settings);
     if (JSON.stringify(next) === JSON.stringify(S.settings)) return;
-    S.settings = next; S.ready = [false,false];
+    S.settings = next; S.ready = [false, role==='solo'];
   }
   else if (m.t==='ready' && S.phase==='lobby' && !S.dealing){
     if (m.v && !enoughPlans(S.settings)) return;
@@ -580,8 +590,10 @@ function act(p, m){
     if (!Array.isArray(f) || !Array.isArray(t) || !inb(f[0],f[1]) || !inb(t[0],t[1])) return;
     if (!S.B[f[0]][f[1]]) return;
     if (!targetsFor(S.B, f[0], f[1], S.lastMove, S.turn).some(([y,x]) => y===t[0] && x===t[1])) return;
+    const before = S.B.map(r => r.slice());
     S.B[t[0]][t[1]] = S.B[f[0]][f[1]]; S.B[f[0]][f[1]] = 0;
     S.lastMove = {from:[f[0],f[1]], to:[t[0],t[1]], by:p};
+    if (S.ai && p===0) aiObserve(S.ai.belief, before, S.B, S.settings.ai);
     resolveBoard(p);
     nextTurn();
   }
@@ -592,10 +604,11 @@ function act(p, m){
     S.plans[p][j] = deal(S.B, S.settings, [...S.plans[1-p], old], S.plans[p].filter((_,k) => k!==j));
     if (S.drops[p] > 0) S.drops[p]--;
     addLog({k:'drop', p});
+    if (S.ai && p===0) aiForget(S.ai.belief, []);
     nextTurn();
   }
   else if (m.t==='lobby' && S.phase==='over'){
-    S.phase = 'lobby'; S.ready = [false,false];
+    S.phase = 'lobby'; S.ready = [false, role==='solo'];
   }
   else return;
   broadcast();
@@ -608,15 +621,197 @@ function viewFor(p){
     left: S.deadline ? Math.max(0, S.deadline - Date.now()) : 0};
 }
 function broadcast(){
-  if (role !== 'host') return;
+  if (role !== 'host' && role !== 'solo') return;
   show(viewFor(0));
-  if (guestOnline()) { try { conn.send({t:'state', v:viewFor(1)}); } catch(e){} }
+  if (role==='host' && conn && conn.open) { try { conn.send({t:'state', v:viewFor(1)}); } catch(e){} }
+  if (role==='solo') aiSchedule();
+}
+let aiTimer = null;
+function aiSchedule(){
+  if (aiTimer || !S || S.phase!=='game' || S.turn!==1 || !S.ai) return;
+  aiTimer = setTimeout(aiTurn, 700 + Math.random()*700);
+}
+function aiTurn(){
+  aiTimer = null;
+  if (!S || S.phase!=='game' || S.turn!==1 || !S.ai) return;
+  const a = aiChoose(S.B, S.lastMove, 1, S.plans[1], S.ai.belief, S.settings, S.drops[1], S.settings.ai, S.ai.mem);
+  if (!a){ nextTurn(); broadcast(); return; }
+  if (Math.random() < 0.04) aiReact('\u{1F914}', 1);
+  act(1, a);
+}
+function aiReact(e, chance){
+  if (role!=='solo' || !S.settings.reactions || Math.random() > chance) return;
+  setTimeout(() => bubble('#bubThem', e), 400);
 }
 setInterval(() => {   // host checks the clock
-  if (role==='host' && S && S.phase==='game' && S.deadline && Date.now() >= S.deadline){
+  if ((role==='host' || role==='solo') && S && S.phase==='game' && S.deadline && Date.now() >= S.deadline){
     addLog({k:'time', p:S.turn}); nextTurn(); broadcast();
   }
 }, 200);
+
+
+// ================= the computer opponent =================
+// The computer only knows its own plans and the board. It guesses yours from your moves.
+
+// Quick estimate of how many moves a plan still needs (0 = done). Cheap enough to run thousands of times per turn.
+function quickEst(G, p){
+  if (planOk(G, p)) return 0;
+  const col = p.col;
+  const cost = v => v===col ? 0 : v===0 ? 1 : 2;   // own stone / empty square / a stone in the way
+  let best = 99;
+  const win = cells => { let s = 0; for (const [r,c] of cells) s += cost(G[r][c]); if (s < best) best = s; };
+  switch (p.f){
+    case 'line':
+      for (let r=0;r<N;r++) for (let c=0;c<N;c++){
+        if (c+2<N) win([[r,c],[r,c+1],[r,c+2]]);
+        if (r+2<N) win([[r,c],[r+1,c],[r+2,c]]);
+      }
+      break;
+    case 'diagonal':
+      for (let r=0;r+2<N;r++) for (let c=0;c<N;c++){
+        if (c+2<N) win([[r,c],[r+1,c+1],[r+2,c+2]]);
+        if (c-2>=0) win([[r,c],[r+1,c-1],[r+2,c-2]]);
+      }
+      break;
+    case 'column':
+      for (let c=0;c<N;c++){
+        let k = 0, empty = 0;
+        for (let r=0;r<N;r++){ if (G[r][c]===col) k++; else if (!G[r][c]) empty++; }
+        const need = Math.max(0, 3-k);
+        best = Math.min(best, need + Math.max(0, need - empty));
+      }
+      break;
+    case 'corners': {
+      const cs = cornersOf().map(([r,c]) => cost(G[r][c])).sort((a,b)=>a-b);
+      best = cs[0] + cs[1];
+      break;
+    }
+    case 'loner':
+      best = pos(G,col).filter(([r,c]) => touch(G,r,c, v => v)).length;
+      break;
+    case 'couples':
+      best = pos(G,col).filter(([r,c]) => !touch(G,r,c, v => v===partner(col))).length;
+      break;
+    default:
+      best = countEstimate(G, p);
+  }
+  return Math.max(1, best);
+}
+
+const planKey = p => p.f + ':' + p.col;
+const AI_LEVELS = {
+  //          use guesses  learn speed  block weight  look ahead  random noise  random move  drops
+  easy:   { guess:false, beta:0,   block:0,   ahead:false, noise:2.5, wild:0.25, drops:false },
+  medium: { guess:true,  beta:0.4, block:0.4, ahead:false, noise:0.6, wild:0.05, drops:true  },
+  hard:   { guess:true,  beta:1.1, block:0.8, ahead:true,  noise:0.15, wild:0,   drops:true  }
+};
+
+// Belief: a weight for every plan the human might hold. Starts equal.
+function aiNewBelief(settings){
+  const w = {};
+  for (const p of makePool(settings.fams)) w[planKey(p)] = 1;
+  aiNormalize(w);
+  return w;
+}
+// The human moved a stone: plans that this move brought closer become more likely.
+function aiObserve(belief, before, after, level){
+  const L = AI_LEVELS[level]; if (!L.guess) return;
+  for (const k in belief){
+    const [f, c] = k.split(':'), p = {f, col:+c};
+    const gain = quickEst(before, p) - quickEst(after, p);
+    belief[k] *= Math.exp(L.beta * Math.max(-2, Math.min(2, gain)));
+  }
+  aiNormalize(belief);
+}
+// The human finished or swapped plans: we lose track a bit.
+function aiForget(belief, donePlans){
+  const keys = Object.keys(belief); if (!keys.length) return;
+  for (const p of donePlans || []) belief[planKey(p)] = 0;
+  const mean = keys.reduce((a,k) => a + belief[k], 0) / keys.length;
+  for (const k of keys) belief[k] = 0.4*belief[k] + 0.6*mean;
+  aiNormalize(belief);
+}
+function aiNormalize(belief){
+  const keys = Object.keys(belief), sum = keys.reduce((a,k) => a + belief[k], 0) || 1;
+  for (const k of keys) belief[k] = belief[k] / sum;
+}
+function aiTopGuesses(belief, n){
+  return Object.entries(belief).sort((a,b) => b[1]-a[1]).slice(0, n).map(([k,w]) => { const [f,c] = k.split(':'); return {p:{f, col:+c}, w}; });
+}
+
+// Choose the computer's action: {t:'move', from, to} or {t:'drop', i}
+// mem: the computer's own notes between turns (how long each of its plans has been stuck)
+function aiChoose(G, lastMove, me, myPlans, belief, settings, dropsLeft, level, mem){
+  mem = mem || {};
+  mem.last = mem.last || {}; mem.stuck = mem.stuck || {};
+  const L = AI_LEVELS[level];
+  const moves = [];
+  for (let r=0;r<N;r++) for (let c=0;c<N;c++) if (G[r][c])
+    for (const [y,x] of targetsFor(G, r, c, lastMove, me)) moves.push([r,c,y,x]);
+  if (!moves.length) return null;
+  if (Math.random() < L.wild){ const m = moves[Math.floor(Math.random()*moves.length)]; return {t:'move', from:[m[0],m[1]], to:[m[2],m[3]]}; }
+
+  const all = settings.mode==='all' && myPlans.length > 1;
+  const guesses = L.guess ? aiTopGuesses(belief, 8).filter(g => !myPlans.some(m => same(m, g.p))) : [];
+  // own plans: exact for "done" and "one move away", estimate beyond that
+  const ownDist = (K, p) => { const e = quickEst(K, p); if (e === 0) return 0; return forMoves(K, Z => planOk(Z, p)) ? 1 : Math.max(2, e); };
+  const nowMine = myPlans.map(p => ownDist(G.map(r=>r.slice()), p));
+  const nowTheirs = guesses.map(g => quickEst(G, g.p));
+  myPlans.forEach((p,i) => {
+    const k = planKey(p);
+    mem.stuck[k] = (k in mem.last && nowMine[i] >= mem.last[k]) ? (mem.stuck[k]||0) + 1 : 0;
+    mem.last[k] = nowMine[i];
+  });
+  const H = G.map(r => r.slice());
+
+  const scored = moves.map(m => {
+    const [r,c,y,x] = m, v = H[r][c];
+    H[r][c] = 0; H[y][x] = v;
+    let s = 0;
+    const after = myPlans.map(p => ownDist(H, p));
+    if (all){
+      if (after.every(e => e===0)) s += 1000 * myPlans.reduce((a,p) => a + p.pts, 0);
+      s += myPlans.reduce((a,p,i) => a + p.pts * (nowMine[i] - after[i]), 0);
+    } else {
+      myPlans.forEach((p,i) => { s += after[i]===0 ? 1000*p.pts : p.pts * (nowMine[i] - after[i]); });
+    }
+    guesses.forEach((g,i) => {
+      const e = quickEst(H, g.p);
+      if (e === 0) s -= 60 * g.w * L.block * 10;          // would hand them a finished plan
+      else {                                              // only worry when they're getting close
+        const danger = d => Math.max(0, 3 - d);
+        s -= g.w * L.block * 10 * (danger(e) - danger(nowTheirs[i]));
+      }
+    });
+    s += (Math.random() - 0.5) * L.noise;
+    H[y][x] = 0; H[r][c] = v;
+    return {m, s};
+  }).sort((a,b) => b.s - a.s);
+
+  // Hard: of the best few moves, avoid any that lets the human finish a likely plan next turn
+  let pick = scored[0];
+  if (L.ahead && pick.s < 500){
+    const top = guesses.slice(0, 4).filter(g => g.w > 0.04);
+    for (const cand of scored.slice(0, 8)){
+      const [r,c,y,x] = cand.m, v = H[r][c];
+      H[r][c] = 0; H[y][x] = v;
+      const risk = top.reduce((a,g) => a + (forMoves(H, K => planOk(K, g.p)) ? g.w : 0), 0);
+      H[y][x] = 0; H[r][c] = v;
+      cand.s2 = cand.s - risk * 25;
+    }
+    pick = scored.slice(0, 8).sort((a,b) => b.s2 - a.s2)[0];
+  }
+
+  // Swap a plan that is stuck (no progress for several turns) or has drifted far away
+  if (L.drops && dropsLeft !== 0 && pick.s < 500){
+    const stuckI = myPlans.findIndex(p => (mem.stuck[planKey(p)]||0) >= 5);
+    if (stuckI >= 0){ mem.stuck[planKey(myPlans[stuckI])] = 0; return {t:'drop', i:stuckI}; }
+    const far = nowMine.map((e,i) => [e - settings.moves, i]).sort((a,b) => b[0]-a[0])[0];
+    if (pick.s < 0.5 && far && far[0] >= 3) return {t:'drop', i:far[1]};
+  }
+  const [r,c,y,x] = pick.m;
+  return {t:'move', from:[r,c], to:[y,x]};
+}
 
 // ================= connection (PeerJS, phone to phone) =================
 let role = null, peer = null, conn = null, code = '';
@@ -624,7 +819,7 @@ const PREFIX = 'secretplans-v1-';
 const qs = new URLSearchParams(location.search);
 // for local testing: ?peerhost=localhost&peerport=9000
 const peerOpts = qs.get('peerhost') ? {host:qs.get('peerhost'), port:+(qs.get('peerport')||9000), path:'/', secure:false} : {};
-const guestOnline = () => !!(conn && conn.open);
+const guestOnline = () => role==='solo' || !!(conn && conn.open);
 const newCode = () => Array.from({length:5}, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*32)]).join('');
 function banner(t){ const b = $('#banner'); b.textContent = t || ''; b.hidden = !t; }
 function homeError(t){ $('#homeErr').textContent = t; }
@@ -652,10 +847,14 @@ function createGame(){
   });
   peer.on('error', e => {
     if (e.type === 'unavailable-id') { peer.destroy(); return createGame(); }
-    if (!V) { homeError('Couldn’t create the game (' + e.type + '). Try again.'); $('#create').disabled = false; $('#create').textContent = 'Create a game'; }
+    if (!V) { homeError('Couldn’t create the game (' + e.type + '). Try again.'); $('#create').disabled = false; $('#create').textContent = 'Play with a friend'; }
     else banner('Connection problem (' + e.type + ').');
   });
   peer.on('disconnected', () => { try { peer.reconnect(); } catch(e){} });
+}
+function playSolo(){
+  role = 'solo'; S = newHostState(); S.ready = [false, true];
+  broadcast();
 }
 function joinGame(c){
   if (typeof Peer === 'undefined') return homeError('The game couldn’t load its connection tools. Check your internet, then reload.');
@@ -676,7 +875,7 @@ function joinGame(c){
   });
 }
 function send(m){
-  if (role === 'host') act(0, m);
+  if (role === 'host' || role === 'solo') act(0, m);
   else if (guestOnline()) conn.send(m);
   else banner('Not connected.');
 }
@@ -697,7 +896,7 @@ function rulesHTML(s){
     several ? `You each get ${s.hand} secret plans, like “three red stones in a line”.` : 'You each get a secret plan, like “three red stones in a line”.',
     s.points==='diff' ? `Every new plan needs ${s.moves} to ${s.moves+2} moves to finish. Each move beyond ${s.moves} is worth an extra point, so plans are worth 1, 2 or 3 points.` : `Every new plan needs about ${s.moves} moves to finish, and is worth 1 point.`,
     'On your turn, slide any stone, of any color, as far as you like up, down, left or right. Or drop a plan and draw a new one, which uses your turn' + (s.drops<0 ? '.' : ` (you have ${s.drops} drop${s.drops===1?'':'s'} per game).`),
-    'You can’t slide the stone your friend just moved straight back to where it was.',
+    `You can’t slide the stone ${OPP()} just moved straight back to where it was.`,
     several && s.mode==='all' ? 'You score only when all your plans are true at the same moment. You get all their points, show them, and draw new ones.' : 'When a plan comes true, its owner scores its points, even if the other player made the move. The finished plan is shown to both of you, and its owner draws a new one.',
     s.secs ? `You have ${s.secs} seconds per turn. If time runs out, your turn is skipped.` : 'There’s no time limit per turn.',
     `First to ${s.goal} point${s.goal>1?'s':''} wins. If you both get there on the same move, whoever moved wins. You take turns going first.`
@@ -706,11 +905,12 @@ function rulesHTML(s){
 const plansList = pls => pls.map(planName).join(' and ');
 function logText(e, me){
   const you = e.p===me;
-  if (e.k==='start') return you ? 'New game. You go first.' : 'New game. Your friend goes first.';
-  if (e.k==='done') return (you ? 'You finished ' : 'Your friend finished ') + plansList(e.plans) + ` (+${e.pts})` + (e.by!==e.p ? (e.by===me ? ', thanks to your move' : ', thanks to their move') : '');
-  if (e.k==='drop') return you ? 'You swapped a plan' : 'Your friend swapped a plan';
-  if (e.k==='time') return you ? 'You ran out of time' : 'Your friend ran out of time';
-  if (e.k==='win') return you ? 'You won the game' : 'Your friend won the game';
+  const They = cap(OPP());
+  if (e.k==='start') return you ? 'New game. You go first.' : `New game. ${They} goes first.`;
+  if (e.k==='done') return (you ? 'You finished ' : `${They} finished `) + plansList(e.plans) + ` (+${e.pts})` + (e.by!==e.p ? (e.by===me ? ', thanks to your move' : ', thanks to their move') : '');
+  if (e.k==='drop') return you ? 'You swapped a plan' : `${They} swapped a plan`;
+  if (e.k==='time') return you ? 'You ran out of time' : `${They} ran out of time`;
+  if (e.k==='win') return you ? 'You won the game' : `${They} won the game`;
   return '';
 }
 function showToast(text, col){
@@ -758,7 +958,7 @@ function show(v){
     lastToast = V.toast.id;
     if (!firstView){
       const t = V.toast;
-      showToast((t.p===V.me ? 'You finished ' : 'Your friend finished ') + plansList(t.plans) + `. +${t.pts}`, t.plans[0].col);
+      showToast((t.p===V.me ? 'You finished ' : `${cap(OPP())} finished `) + plansList(t.plans) + `. +${t.pts}`, t.plans[0].col);
     }
   }
   firstView = false;
@@ -786,10 +986,11 @@ function renderLobby(){
     const online = V.online[i];
     const state = !online ? '<em>Not here yet</em>' : V.ready[i] ? '<em class="ok">Ready</em>' : '<em>Not ready</em>';
     const dot = online ? `<span class="stone s${i===0 ? 2 : 3}"></span>` : '<span class="well"></span>';
-    return `<div class="pl">${dot}<b>${i===me ? 'You' : 'Your friend'}</b>${state}</div>`;
+    return `<div class="pl">${dot}<b>${i===me ? 'You' : cap(OPP())}</b>${state}</div>`;
   };
   $('#players').innerHTML = row(me) + row(1-me);
   const ok = enoughPlans(s);
+  $('#inviteBlock').hidden = role==='solo';
   $('#lobbyErr').textContent = !ok ? `Turn on more plans: there aren’t enough for ${s.hand} plan${s.hand>1?'s':''} each.` : !V.online[1] ? 'Send the invite link to your friend.' : '';
   $('#lobbyErr').style.color = !ok ? '' : 'var(--muted)';
   const r = $('#ready');
@@ -801,7 +1002,8 @@ function renderLobby(){
 function renderGame(){
   const me = V.me, myTurn = V.phase==='game' && V.turn===me, s = V.settings;
   const st = $('#status');
-  st.textContent = V.phase==='over' ? 'Game over' : myTurn ? 'Your turn' : 'Their turn';
+  st.textContent = V.phase==='over' ? 'Game over' : myTurn ? 'Your turn' : role==='solo' ? 'Thinking\u2026' : 'Their turn';
+  $('#oppLabel').textContent = role==='solo' ? 'Computer' : 'Friend';
   st.className = 'turn' + (myTurn ? ' mine' : '');
   $('#myScore').textContent = V.scores[me];
   $('#theirScore').textContent = V.scores[1-me];
@@ -839,13 +1041,13 @@ function renderGame(){
   $('#myPlans').innerHTML = mine.map((p,i) => `<div class="mine-plan">${miniHTML(famById[p.f], p.col, true)}<div class="txt"><b>${esc(planName(p))}</b><span>${esc(planText(p))}</span></div>
       <div style="display:grid;gap:8px;justify-items:end"><span class="pts">${ptsLabel(p.pts)}</span>${V.phase==='game' ? `<button class="btn drop" data-drop="${i}" ${canDrop ? '' : 'disabled'}>Drop</button>` : ''}</div></div>`).join('');
   $('#theirPlans').innerHTML = theirs.every(p => !p)
-    ? `<span class="backs" aria-hidden="true">${theirs.map(() => '<span class="back"></span>').join('')}</span><span>Your friend’s ${theirs.length>1 ? `${theirs.length} plans are` : 'plan is'} <b>hidden</b>. Watch their moves.</span>`
-    : `<span>Your friend’s ${theirs.length>1 ? 'plans were' : 'plan was'} <b>${esc(plansList(theirs))}</b></span>`;
+    ? `<span class="backs" aria-hidden="true">${theirs.map(() => '<span class="back"></span>').join('')}</span><span>${cap(OPP())}\u2019s ${theirs.length>1 ? `${theirs.length} plans are` : 'plan is'} <b>hidden</b>. Watch the moves.</span>`
+    : `<span>${cap(OPP())}\u2019s ${theirs.length>1 ? 'plans were' : 'plan was'} <b>${esc(plansList(theirs))}</b></span>`;
 
   $('#log').innerHTML = V.log.map(e => `<li>${esc(logText(e, me))}</li>`).join('');
   $('#deck').innerHTML = FAM.filter(f => s.fams.includes(f.id)).map(f => `<div class="prow">${planRow(f)}</div>`).join('');
   if (V.phase==='over'){
-    $('#overText').textContent = V.winner===me ? 'You win' : 'Your friend wins';
+    $('#overText').textContent = V.winner===me ? 'You win' : `${cap(OPP())} wins`;
     $('#overScore').textContent = `${V.scores[me]} to ${V.scores[1-me]}`;
   }
   tick();
@@ -876,11 +1078,13 @@ $('#reacts').addEventListener('click', e => {
   if (Date.now() - lastReact < 1200) return;
   lastReact = Date.now();
   bubble('#bubMe', b.dataset.e);
-  if (guestOnline()) conn.send({t:'react', e:b.dataset.e});
+  if (conn && conn.open) conn.send({t:'react', e:b.dataset.e});
+  if (role==='solo' && Math.random() < 0.4) setTimeout(() => bubble('#bubThem', EMOJI[Math.floor(Math.random()*EMOJI.length)]), 900);
 });
 $('#ready').addEventListener('click', () => send({t:'ready', v:!V.ready[V.me]}));
 $('#again').addEventListener('click', () => send({t:'lobby'}));
 $('#create').addEventListener('click', createGame);
+$('#solo').addEventListener('click', playSolo);
 $('#join').addEventListener('click', () => joinGame($('#codeIn').value));
 $('#codeIn').addEventListener('keydown', e => { if (e.key==='Enter') joinGame($('#codeIn').value); });
 $('#copy').addEventListener('click', async () => {
